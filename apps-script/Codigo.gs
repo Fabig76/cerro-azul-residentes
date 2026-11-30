@@ -50,7 +50,7 @@ function verificarEsquema_(sheet) {
 }
 
 // AUD-T17: permite saber qué versión responde en producción
-const VERSION_BACKEND = '2026-11-30-ms3';
+const VERSION_BACKEND = '2026-11-30-ms4';
 function ping_() { return { ok: true, version: VERSION_BACKEND, tz: Session.getScriptTimeZone(), hora: Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss') }; }
 
 // AUD-T18: ejecutar desde el editor antes de cada despliegue. Lanza si algo falta.
@@ -6674,11 +6674,10 @@ function msSembrar() {
 // Consulta abierta, sin ingreso (decisión de la administración, 30-nov-2026):
 // el Reglamento de PH (art. 145 num. 1) permite publicar la lista de
 // infractores. Solo filas con Publicar = SI, solo N° de apto y conducta;
-// nunca notas internas. Respuesta en caché 2 minutos para no sobrecargar.
+// nunca notas internas. SIN caché: lee la pestaña en cada consulta, así
+// cualquier cambio hecho en el Sheet (a mano o desde el portal admin)
+// se ve de inmediato al recargar la página.
 function msPublico() {
-  const cache = CacheService.getScriptCache();
-  const guardado = cache.get('ms_publico');
-  if (guardado) { try { return JSON.parse(guardado); } catch (e) { /* recalcula */ } }
   const publicos = msLeerTodo_().filter(function (c) { return c.publicar; }).map(function (c) {
     return { apto: c.apto, estado: c.estado, n: c.n, infraccion: c.infraccion,
       historial: c.historial ? c.historial.split('\n').map(function (l) { return l.trim(); }).filter(Boolean) : [],
@@ -6686,12 +6685,10 @@ function msPublico() {
       fechaUltimo: c.fechaUltimo, mes: msMesDe_(c) };
   });
   publicos.sort(function (a, b) { return (b.mes || '').localeCompare(a.mes || '') || (parseInt(a.apto, 10) - parseInt(b.apto, 10)); });
-  const r = { ok: true, casos: publicos };
-  try { cache.put('ms_publico', JSON.stringify(r), 120); } catch (e) { /* respuesta muy grande: sin caché */ }
-  return r;
+  return { ok: true, casos: publicos };
 }
 
-// Cada cambio desde el portal admin borra la caché para que se vea de inmediato.
+// Se conserva por compatibilidad (limpia la caché de versiones anteriores).
 function msLimpiarCache_() { try { CacheService.getScriptCache().remove('ms_publico'); } catch (e) { /* sin caché */ } }
 
 // La carga inicial (MS_SEMILLA) NO está en este repositorio público: va en un

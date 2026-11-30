@@ -148,13 +148,13 @@ describe('msPublico (portal de propietarios)', () => {
     expect(r.nombreProp).toBeUndefined();
   });
 
-  it('usa caché y la borra cuando el administrador cambia algo', () => {
+  it('sin caché: un cambio hecho directamente en el Sheet se ve en la siguiente consulta', () => {
     ctx.msAgregarComparendo({ apto: '450', fecha: '2026-12-01', tipo: 'ruido' });
     expect(ctx.msPublico().casos.length).toBe(1);
-    expect(cache.ms_publico).toBeTruthy();
-    ctx.msAgregarComparendo({ apto: '451', fecha: '2026-12-02', tipo: 'ruido' });
+    const h = hoja();
+    h.filas.push(h.filas[1].map((v, i) => (i === 0 ? 'MS-0099' : i === 1 ? '451' : v)));   // fila pegada a mano
+    expect(ctx.msPublico().casos.map((c) => c.apto)).toEqual(['450', '451']);
     expect(cache.ms_publico).toBeUndefined();
-    expect(ctx.msPublico().casos.length).toBe(2);
   });
 
   it('no publica filas marcadas NO ni las notas internas', () => {
