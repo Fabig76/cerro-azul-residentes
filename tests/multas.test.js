@@ -26,18 +26,20 @@ function hojaFalsa() {
   return { filas, getLastRow: () => filas.length, getMaxRows: () => 1000, setFrozenRows: () => {}, getRange: rango };
 }
 
-let ctx, hojas, verif, bitacora, cache;
+let ctx, hojas, verif, bitacora, cache, props;
 beforeEach(() => {
   hojas = {};
   verif = { ok: true, apto: '402', nombreProp: 'Ana Pérez' };
   bitacora = [];
   cache = {};
+  props = {};
   const ss = { getSheetByName: (n) => hojas[n] || null, insertSheet: (n) => (hojas[n] = hojaFalsa()) };
   ctx = vm.createContext({
     console, Logger: { log: () => {} },
     SpreadsheetApp: { openById: () => ss },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     Utilities: { formatDate: (d) => d.toISOString().slice(0, 16).replace('T', ' ') },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props[k] || null, setProperty: (k, v) => { props[k] = v; } }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: (k) => { delete cache[k]; } }) }
   });
   vm.runInContext(CODIGO, ctx);
@@ -65,6 +67,19 @@ describe('pestaña "Multas y sanciones"', () => {
 
   it('el repositorio público no trae datos reales de apartamentos', () => {
     expect(CODIGO).not.toMatch(/MS_SEMILLA\s*=\s*\[/);
+  });
+
+  it('segundo lote (1 comparendo): se carga una sola vez y salta apartamentos que ya tienen caso', () => {
+    ctx.msSembrar();
+    vm.runInContext("var MS_SEMILLA_UNO = [{ apto: '100', estado: '1 comparendo', n: 1, fechaUltimo: '2026-08-01', infraccion: 'X', historial: '2026-08-01 · X', norma: 'N' }, { apto: '990', estado: '1 comparendo', n: 1, fechaUltimo: '2026-08-02', infraccion: 'Y', historial: '2026-08-02 · Y', norma: 'N' }];", ctx);
+    expect(ctx.msListar().pendientes).toBe(1);          // el 100 ya tiene caso
+    const r = ctx.msSembrar();
+    expect(r).toMatchObject({ ok: true, cargados: 1 });
+    const casos = ctx.msListar();
+    expect(casos.pendientes).toBe(0);
+    expect(casos.casos.length).toBe(18);
+    expect(new Set(casos.casos.map((c) => c.id)).size).toBe(18);   // IDs sin repetir
+    expect(ctx.msSembrar().ok).toBe(false);
   });
 
   it('la carga inicial solo funciona con la pestaña vacía', () => {

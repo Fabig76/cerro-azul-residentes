@@ -50,7 +50,7 @@ function verificarEsquema_(sheet) {
 }
 
 // AUD-T17: permite saber qué versión responde en producción
-const VERSION_BACKEND = '2026-11-30-ms2';
+const VERSION_BACKEND = '2026-11-30-ms3';
 function ping_() { return { ok: true, version: VERSION_BACKEND, tz: Session.getScriptTimeZone(), hora: Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss') }; }
 
 // AUD-T18: ejecutar desde el editor antes de cada despliegue. Lanza si algo falta.
@@ -6546,7 +6546,8 @@ function msLimpio_(s, max) { return String(s === null || s === undefined ? '' : 
 function msListar() {
   const casos = msLeerTodo_();
   casos.sort(function (a, b) { return (msMesDe_(b) + b.id).localeCompare(msMesDe_(a) + a.id); });
-  return { ok: true, casos: casos, tipos: MS_TIPOS, estados: MS_ESTADOS, vacia: casos.length === 0 };
+  const pend = msLotesPendientes_(casos).reduce(function (t, l) { return t + l.datos.length; }, 0);
+  return { ok: true, casos: casos, tipos: MS_TIPOS, estados: MS_ESTADOS, vacia: casos.length === 0, pendientes: pend };
 }
 
 // Crea o actualiza un caso completo (cambiar estado, marcar multado, corregir textos).
@@ -6623,22 +6624,47 @@ function msAgregarComparendo(data) {
   }
 }
 
-// Carga inicial (solo si la pestaña está vacía): casos de los Consejos
-// del 30 de septiembre y del 27 de noviembre de 2026 y reincidentes.
+// Carga inicial por lotes (los datos están en Semilla_multas.gs, solo en
+// Apps Script). Lote "inicial" (MS_SEMILLA): Consejos de septiembre y
+// noviembre; solo si la pestaña está vacía. Lote "uno" (MS_SEMILLA_UNO):
+// apartamentos con 1 comparendo; una sola vez (marca en ScriptProperties)
+// y salta los apartamentos que ya tengan un caso. Nada se duplica.
+function msLotesPendientes_(casos) {
+  const out = [];
+  const props = PropertiesService.getScriptProperties();
+  if (!casos.length && typeof MS_SEMILLA !== 'undefined' && Array.isArray(MS_SEMILLA) && MS_SEMILLA.length) {
+    out.push({ id: 'inicial', datos: MS_SEMILLA });
+  }
+  if (typeof MS_SEMILLA_UNO !== 'undefined' && Array.isArray(MS_SEMILLA_UNO) && !props.getProperty('ms_lote_uno')) {
+    const yaHay = casos.map(function (c) { return c.apto; });
+    const datos = MS_SEMILLA_UNO.filter(function (x) { return yaHay.indexOf(normApto(x.apto)) < 0; });
+    out.push({ id: 'uno', datos: datos });
+  }
+  return out;
+}
+
 function msSembrar() {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const sh = msHoja_();
-    if (msLeerTodo_().length) return { ok: false, error: 'La pestaña ya tiene casos. La carga inicial solo se usa con la pestaña vacía.' };
-    const semilla = (typeof MS_SEMILLA !== 'undefined' && Array.isArray(MS_SEMILLA)) ? MS_SEMILLA : [];
-    if (!semilla.length) return { ok: false, error: 'No hay datos de carga inicial (falta el archivo Semilla_multas.gs en Apps Script).' };
-    semilla.forEach(function (s, i) {
-      const o = Object.assign({ id: 'MS-' + String(i + 1).padStart(4, '0'), publicar: true, notas: '', sancion: '', creado: '' }, s);
-      msEscribir_(sh, o, i + 2);
+    const casos = msLeerTodo_();
+    const lotes = msLotesPendientes_(casos);
+    if (!lotes.length) {
+      return { ok: false, error: (typeof MS_SEMILLA === 'undefined') ? 'No hay datos de carga inicial (falta el archivo Semilla_multas.gs en Apps Script).' : 'La carga inicial ya se hizo. Use «Registrar comparendo» para casos nuevos.' };
+    }
+    let n = 0, sig = parseInt(msSiguienteId_(casos).slice(3), 10);
+    lotes.forEach(function (lote) {
+      lote.datos.forEach(function (s) {
+        const o = Object.assign({ id: 'MS-' + String(sig++).padStart(4, '0'), publicar: true, notas: '', sancion: '', creado: '' }, s);
+        o.apto = normApto(o.apto);
+        msEscribir_(sh, o, sh.getLastRow() + 1);
+        n++;
+      });
+      if (lote.id === 'uno') PropertiesService.getScriptProperties().setProperty('ms_lote_uno', Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm'));
     });
-    registrarBitacora_('multas-carga-inicial', '', '', 'admin', semilla.length);
-    return { ok: true, cargados: semilla.length };
+    registrarBitacora_('multas-carga-inicial', '', '', 'admin', n);
+    return { ok: true, cargados: n };
   } finally {
     lock.releaseLock();
   }

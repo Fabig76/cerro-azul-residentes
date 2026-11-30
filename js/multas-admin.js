@@ -58,7 +58,8 @@
       if (!r || !r.ok) { cont.textContent = ''; aviso((r && r.error) || 'No se pudo cargar la lista.', 'err'); return; }
       st.casos = r.casos || [];
       st.tipos = r.tipos || [];
-      $('msAdminVacio').classList.toggle('hidden', !r.vacia);
+      $('msAdminVacio').classList.toggle('hidden', !r.pendientes);
+      $('btnMsSembrar').textContent = 'Cargar ' + (r.pendientes || 0) + ' casos de la carga inicial';
       llenarTipos();
       pintar();
     } catch (e) {
