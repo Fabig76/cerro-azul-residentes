@@ -50,7 +50,7 @@ function verificarEsquema_(sheet) {
 }
 
 // AUD-T17: permite saber qué versión responde en producción
-const VERSION_BACKEND = '2026-11-27-rc1';
+const VERSION_BACKEND = '2026-11-30-ms1';
 function ping_() { return { ok: true, version: VERSION_BACKEND, tz: Session.getScriptTimeZone(), hora: Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss') }; }
 
 // AUD-T18: ejecutar desde el editor antes de cada despliegue. Lanza si algo falta.
@@ -290,7 +290,8 @@ const ACTIONS_ADMIN = [
   'adminListarReservasMudanzas', 'adminListarReservasSalon',
   'adminVerComprobanteSalon', 'adminCancelarReservaSalon',
   'adminBorrarReservaMudanza',
-  'configurarTriggerExpiracion'
+  'configurarTriggerExpiracion',
+  'msListar', 'msGuardar', 'msAgregarComparendo', 'msSembrar'
 ];
 
 const ACTIONS_VIGILANTE = [
@@ -537,6 +538,12 @@ function doPost(e) {
     // --- RECUPERAR N° DE FORMULARIO (portada) ---
     if (action === 'rcConsultar')        return jsonOut(rcConsultar(payload));
     if (action === 'rcEnviar')           return jsonOut(rcEnviar(payload));
+    // --- MULTAS Y SANCIONES (multas.html propietarios; admin.html con token) ---
+    if (action === 'msPublico')          return jsonOut(msPublico(payload));
+    if (action === 'msListar')           return jsonOut(msListar());
+    if (action === 'msGuardar')          return jsonOut(msGuardar(payload));
+    if (action === 'msAgregarComparendo') return jsonOut(msAgregarComparendo(payload));
+    if (action === 'msSembrar')          return jsonOut(msSembrar());
     if (action === 'reservarMudanza') {
       return jsonOut(idempotente_(payload, function () { return reservarMudanza(payload); }));
     }
@@ -6386,3 +6393,270 @@ function rcEnviar(data) {
   registrarBitacora_('recuperar-codigo', reg.numForm, reg.apto, 'portada', 0);
   return { ok: true, enviado: true, correoOculto: rcOcultarCorreo_(reg.correo) };
 }
+
+// =====================================================================
+// MULTAS Y SANCIONES (multas.html para propietarios; pestaña en admin.html)
+// ---------------------------------------------------------------------
+// Pestaña "Multas y sanciones" del Sheet principal. Se crea sola (con sus
+// encabezados) la primera vez que el portal administrativo la consulta.
+// Una fila = un CASO: los comparendos de un apartamento hasta que el
+// Consejo lo multa. Si después vuelve a incurrir, se abre un caso nuevo.
+// Estados: 1 comparendo → 2 comparendos → 3 comparendos → Multado
+//          (o "Multa levantada" si el Consejo la revoca).
+// El portal de propietarios solo muestra filas con Publicar = SI y nunca
+// las notas internas.
+// Normas: Manual de Convivencia (art. 29 y numerales citados),
+// Reglamento de PH (arts. 61-63, 137-145), Ley 675 de 2001 (arts. 59-60)
+// y Decreto 768 de 2025 cuando aplica.
+// =====================================================================
+const MS_SHEET = 'Multas y sanciones';
+const MS_HEADERS = ['ID', 'N° Apto', 'Estado', 'N° comparendos', 'Infracción (se publica)', 'Historial (una línea por comparendo)',
+  'Norma aplicada', 'Reunión de Consejo', 'Fecha reunión', 'Sanción', 'Fecha último comparendo', 'Mes', 'Publicar (SI/NO)',
+  'Notas internas (no se publican)', 'Creado', 'Actualizado'];
+const MS_COL = { id: 0, apto: 1, estado: 2, n: 3, infraccion: 4, historial: 5, norma: 6, reunion: 7, fechaReunion: 8,
+  sancion: 9, fechaUltimo: 10, mes: 11, publicar: 12, notas: 13, creado: 14, actualizado: 15 };
+const MS_ESTADOS = ['1 comparendo', '2 comparendos', '3 comparendos', 'Multado', 'Multa levantada'];
+const MS_ABIERTOS = ['1 comparendo', '2 comparendos', '3 comparendos'];
+
+// Tipos de infracción: texto que se publica + normas que la sustentan.
+const MS_TIPOS = [
+  { id: 'parqueo', texto: 'Mal parqueo o uso indebido de parqueadero', norma: 'Manual de Convivencia num. 9.2 y 9.3; Reglamento PH art. 63' },
+  { id: 'discapacitados', texto: 'Parqueo en zona de discapacitados', norma: 'Manual de Convivencia num. 9.2; Reglamento PH arts. 62 num. 1 y 63' },
+  { id: 'moto', texto: 'Moto mal parqueada que obstruye el paso', norma: 'Manual de Convivencia num. 9.3 y 9.23; Reglamento PH art. 62 num. 1' },
+  { id: 'visitantes', texto: 'Uso indebido del parqueadero de visitantes', norma: 'Manual de Convivencia num. 9.18 y 9.20; Reglamento PH art. 63' },
+  { id: 'ruido', texto: 'Ruido o música a alto volumen', norma: 'Manual de Convivencia num. 14.3 y 14.4; Reglamento PH art. 62 num. 2' },
+  { id: 'ropa', texto: 'Ropa u objetos colgados en balcón o fachada', norma: 'Manual de Convivencia num. 10.7 y 14.1; Reglamento PH art. 62 num. 5' },
+  { id: 'basuras', texto: 'Mal manejo de basuras o reciclaje', norma: 'Manual de Convivencia num. 10.14 y 13.2; Reglamento PH art. 62 num. 10' },
+  { id: 'mascota', texto: 'Mascota sin traílla o deposiciones sin recoger', norma: 'Manual de Convivencia num. 15.1 y 15.2; Reglamento PH art. 62 num. 14' },
+  { id: 'menores', texto: 'Menores de edad del apartamento en conductas no permitidas en zonas comunes', norma: 'Manual de Convivencia num. 3, 10.4, 10.5 y 10.8; Reglamento PH art. 61 lit. k' },
+  { id: 'danocomun', texto: 'Daño a bienes comunes', norma: 'Manual de Convivencia num. 6.4 y 10.1; Reglamento PH art. 136' },
+  { id: 'danovehiculo', texto: 'Daño a vehículos de otros residentes', norma: 'Manual de Convivencia num. 9.7; Reglamento PH art. 63' },
+  { id: 'acceso', texto: 'Ingreso de personas sin cumplir el control de acceso', norma: 'Manual de Convivencia num. 8.1, 8.4 y 17.2; Reglamento PH art. 62 num. 14' },
+  { id: 'sustancias', texto: 'Conducta contraria a la convivencia en zonas comunes', norma: 'Manual de Convivencia num. 6.5 y 10.9; Decreto 768 de 2025 art. 2.2.8.18.11.3' },
+  { id: 'otra', texto: 'Otra conducta contraria al Manual de Convivencia', norma: 'Reglamento PH art. 62 num. 14; Manual de Convivencia num. 29' }
+];
+
+function msHoja_() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(MS_SHEET);
+  if (!sh) sh = ss.insertSheet(MS_SHEET);
+  if (sh.getLastRow() === 0) {
+    sh.getRange(1, 1, 1, MS_HEADERS.length).setValues([MS_HEADERS]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+    // Texto plano: que Sheets no convierta fechas ni números de apto.
+    sh.getRange(1, 1, sh.getMaxRows(), MS_HEADERS.length).setNumberFormat('@');
+    sh.getRange(1, MS_COL.historial + 1, sh.getMaxRows(), 1).setWrap(true);
+  }
+  return sh;
+}
+
+function msTexto_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'America/Bogota', 'yyyy-MM-dd');
+  return String(v === null || v === undefined ? '' : v).trim();
+}
+
+function msFecha_(v) {
+  const s = msTexto_(v);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+
+function msFilaAObjeto_(r, fila) {
+  return {
+    fila: fila, id: msTexto_(r[MS_COL.id]), apto: normApto(msTexto_(r[MS_COL.apto])), estado: msTexto_(r[MS_COL.estado]),
+    n: parseInt(msTexto_(r[MS_COL.n]), 10) || 0, infraccion: msTexto_(r[MS_COL.infraccion]),
+    historial: msTexto_(r[MS_COL.historial]), norma: msTexto_(r[MS_COL.norma]), reunion: msTexto_(r[MS_COL.reunion]),
+    fechaReunion: msFecha_(r[MS_COL.fechaReunion]), sancion: msTexto_(r[MS_COL.sancion]),
+    fechaUltimo: msFecha_(r[MS_COL.fechaUltimo]), mes: msTexto_(r[MS_COL.mes]),
+    publicar: msTexto_(r[MS_COL.publicar]).toUpperCase() !== 'NO', notas: msTexto_(r[MS_COL.notas]),
+    creado: msTexto_(r[MS_COL.creado]), actualizado: msTexto_(r[MS_COL.actualizado])
+  };
+}
+
+function msLeerTodo_() {
+  const sh = msHoja_();
+  const last = sh.getLastRow();
+  if (last < 2) return [];
+  const data = sh.getRange(2, 1, last - 1, MS_HEADERS.length).getValues();
+  const out = [];
+  for (let i = 0; i < data.length; i++) {
+    const o = msFilaAObjeto_(data[i], i + 2);
+    if (o.id && o.apto) out.push(o);
+  }
+  return out;
+}
+
+// Mes en que se agrupa el caso: la reunión del Consejo si está multado;
+// si no, el del último comparendo.
+function msMesDe_(o) {
+  const f = (o.estado === 'Multado' || o.estado === 'Multa levantada') && o.fechaReunion ? o.fechaReunion : o.fechaUltimo;
+  return f ? f.slice(0, 7) : '';
+}
+
+function msEstadoPorCantidad_(n) {
+  if (n <= 1) return '1 comparendo';
+  if (n === 2) return '2 comparendos';
+  return '3 comparendos';
+}
+
+function msSiguienteId_(casos) {
+  let max = 0;
+  casos.forEach(function (c) { const m = /^MS-(\d+)$/.exec(c.id); if (m) max = Math.max(max, parseInt(m[1], 10)); });
+  return 'MS-' + String(max + 1).padStart(4, '0');
+}
+
+function msUnir_(a, b) {
+  const partes = [];
+  [a, b].forEach(function (s) {
+    String(s || '').split(';').map(function (x) { return x.trim(); }).filter(Boolean).forEach(function (x) {
+      if (partes.indexOf(x) < 0) partes.push(x);
+    });
+  });
+  return partes.join('; ');
+}
+
+function msValidar_(o) {
+  if (!/^\d{2,5}[A-Za-z]?$/.test(o.apto)) return 'N° de apartamento no válido (solo el número, sin torre).';
+  if (MS_ESTADOS.indexOf(o.estado) < 0) return 'Estado no válido.';
+  if (o.n < 1 || o.n > 99) return 'El número de comparendos debe estar entre 1 y 99.';
+  if (!o.infraccion) return 'Escriba la infracción que se publica.';
+  if (o.estado === 'Multado' || o.estado === 'Multa levantada') {
+    if (!o.reunion) return 'Indique la reunión del Consejo que impuso la multa.';
+    if (!o.fechaReunion) return 'Indique la fecha de la reunión del Consejo (AAAA-MM-DD).';
+  }
+  if (o.fechaUltimo && !/^\d{4}-\d{2}-\d{2}$/.test(o.fechaUltimo)) return 'Fecha del último comparendo no válida.';
+  return '';
+}
+
+function msEscribir_(sh, o, fila) {
+  const ahora = Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm');
+  o.mes = msMesDe_(o);
+  const valores = [];
+  valores[MS_COL.id] = o.id; valores[MS_COL.apto] = o.apto; valores[MS_COL.estado] = o.estado; valores[MS_COL.n] = String(o.n);
+  valores[MS_COL.infraccion] = o.infraccion; valores[MS_COL.historial] = o.historial; valores[MS_COL.norma] = o.norma;
+  valores[MS_COL.reunion] = o.reunion; valores[MS_COL.fechaReunion] = o.fechaReunion; valores[MS_COL.sancion] = o.sancion;
+  valores[MS_COL.fechaUltimo] = o.fechaUltimo; valores[MS_COL.mes] = o.mes; valores[MS_COL.publicar] = o.publicar ? 'SI' : 'NO';
+  valores[MS_COL.notas] = o.notas; valores[MS_COL.creado] = o.creado || ahora; valores[MS_COL.actualizado] = ahora;
+  sh.getRange(fila, 1, 1, MS_HEADERS.length).setValues([valores.map(function (v) { return safeCell_(String(v === undefined ? '' : v)); })]);
+}
+
+function msLimpio_(s, max) { return String(s === null || s === undefined ? '' : s).replace(/\r/g, '').trim().slice(0, max || 500); }
+
+// ---------- Acciones del portal administrativo (con token) ----------
+function msListar() {
+  const casos = msLeerTodo_();
+  casos.sort(function (a, b) { return (msMesDe_(b) + b.id).localeCompare(msMesDe_(a) + a.id); });
+  return { ok: true, casos: casos, tipos: MS_TIPOS, estados: MS_ESTADOS, vacia: casos.length === 0 };
+}
+
+// Crea o actualiza un caso completo (cambiar estado, marcar multado, corregir textos).
+function msGuardar(data) {
+  data = data || {};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = msHoja_();
+    const casos = msLeerTodo_();
+    const id = msLimpio_(data.id, 20);
+    const previo = id ? casos.filter(function (c) { return c.id === id; })[0] : null;
+    if (id && !previo) return { ok: false, error: 'No se encontró el caso ' + id + '. Actualice la lista.' };
+    const o = {
+      id: previo ? previo.id : msSiguienteId_(casos),
+      apto: normApto(msLimpio_(data.apto, 10)),
+      estado: msLimpio_(data.estado, 30),
+      n: parseInt(data.n, 10) || 0,
+      infraccion: msLimpio_(data.infraccion, 300),
+      historial: msLimpio_(data.historial, 3000),
+      norma: msLimpio_(data.norma, 600),
+      reunion: msLimpio_(data.reunion, 200),
+      fechaReunion: msFecha_(data.fechaReunion),
+      sancion: msLimpio_(data.sancion, 200),
+      fechaUltimo: msFecha_(data.fechaUltimo),
+      publicar: data.publicar !== false && String(data.publicar).toUpperCase() !== 'NO',
+      notas: msLimpio_(data.notas, 1000),
+      creado: previo ? previo.creado : ''
+    };
+    const err = msValidar_(o);
+    if (err) return { ok: false, error: err };
+    msEscribir_(sh, o, previo ? previo.fila : sh.getLastRow() + 1);
+    registrarBitacora_(previo ? 'multas-editar' : 'multas-crear', o.id, o.apto, 'admin', 0);
+    return { ok: true, id: o.id };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Registra un comparendo: lo suma al caso ABIERTO del apartamento
+// (1, 2 o 3 comparendos) o abre un caso nuevo. El estado sube solo.
+function msAgregarComparendo(data) {
+  data = data || {};
+  const apto = normApto(msLimpio_(data.apto, 10));
+  if (!/^\d{2,5}[A-Za-z]?$/.test(apto)) return { ok: false, error: 'N° de apartamento no válido (solo el número, sin torre).' };
+  const fecha = msFecha_(data.fecha);
+  if (!fecha) return { ok: false, error: 'Indique la fecha del comparendo.' };
+  const tipo = MS_TIPOS.filter(function (t) { return t.id === data.tipo; })[0];
+  if (!tipo) return { ok: false, error: 'Elija el tipo de infracción.' };
+  const detalle = msLimpio_(data.detalle, 200) || tipo.texto;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = msHoja_();
+    const casos = msLeerTodo_();
+    const abiertos = casos.filter(function (c) { return c.apto === apto && MS_ABIERTOS.indexOf(c.estado) >= 0; });
+    const c = abiertos.length ? abiertos[abiertos.length - 1] : null;
+    const o = c ? c : {
+      id: msSiguienteId_(casos), apto: apto, n: 0, infraccion: '', historial: '', norma: '', reunion: '', fechaReunion: '',
+      sancion: '', fechaUltimo: '', publicar: data.publicar !== false, notas: '', creado: ''
+    };
+    o.n = o.n + 1;
+    o.estado = msEstadoPorCantidad_(o.n);
+    o.historial = (o.historial ? o.historial + '\n' : '') + fecha + ' · ' + detalle;
+    o.infraccion = msUnir_(o.infraccion, tipo.texto);
+    o.norma = msUnir_(o.norma, tipo.norma);
+    if (!o.fechaUltimo || fecha > o.fechaUltimo) o.fechaUltimo = fecha;
+    if (data.notas) o.notas = msUnir_(o.notas, msLimpio_(data.notas, 300));
+    msEscribir_(sh, o, c ? c.fila : sh.getLastRow() + 1);
+    registrarBitacora_('multas-comparendo', o.id, apto, 'admin', 0);
+    return { ok: true, id: o.id, estado: o.estado, n: o.n, nuevo: !c };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Carga inicial (solo si la pestaña está vacía): casos de los Consejos
+// del 30 de septiembre y del 27 de noviembre de 2026 y reincidentes.
+function msSembrar() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const sh = msHoja_();
+    if (msLeerTodo_().length) return { ok: false, error: 'La pestaña ya tiene casos. La carga inicial solo se usa con la pestaña vacía.' };
+    const semilla = (typeof MS_SEMILLA !== 'undefined' && Array.isArray(MS_SEMILLA)) ? MS_SEMILLA : [];
+    if (!semilla.length) return { ok: false, error: 'No hay datos de carga inicial (falta el archivo Semilla_multas.gs en Apps Script).' };
+    semilla.forEach(function (s, i) {
+      const o = Object.assign({ id: 'MS-' + String(i + 1).padStart(4, '0'), publicar: true, notas: '', sancion: '', creado: '' }, s);
+      msEscribir_(sh, o, i + 2);
+    });
+    registrarBitacora_('multas-carga-inicial', '', '', 'admin', semilla.length);
+    return { ok: true, cargados: semilla.length };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// ---------- Portal de propietarios (multas.html) ----------
+function msPublico(data) {
+  const v = ecVerificarAcceso(data || {});
+  if (!v.ok) return v;
+  const publicos = msLeerTodo_().filter(function (c) { return c.publicar; }).map(function (c) {
+    return { apto: c.apto, estado: c.estado, n: c.n, infraccion: c.infraccion,
+      historial: c.historial ? c.historial.split('\n').map(function (l) { return l.trim(); }).filter(Boolean) : [],
+      norma: c.norma, reunion: c.reunion, fechaReunion: c.fechaReunion, sancion: c.sancion,
+      fechaUltimo: c.fechaUltimo, mes: msMesDe_(c) };
+  });
+  publicos.sort(function (a, b) { return (b.mes || '').localeCompare(a.mes || '') || (parseInt(a.apto, 10) - parseInt(b.apto, 10)); });
+  return { ok: true, apto: v.apto, nombreProp: v.nombreProp, casos: publicos };
+}
+
+// La carga inicial (MS_SEMILLA) NO está en este repositorio público: va en un
+// archivo aparte del proyecto de Apps Script (Semilla_multas.gs), que solo
+// existe en el editor de Apps Script. Sin ese archivo, msSembrar no hace nada.
