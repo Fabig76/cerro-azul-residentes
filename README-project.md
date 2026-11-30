@@ -1,4 +1,4 @@
-> Nota (28-oct-2026): la versión vigente del backend es apps-script/Codigo.gs; las referencias a V34…V47 de este documento son históricas.
+> Nota (30-nov-2026): la versión vigente del backend es `apps-script/Codigo.gs` (`VERSION_BACKEND` = `2026-11-30-ms4`). Las referencias a V34…V47 de este documento son históricas. Las novedades de noviembre están en la sección «Portales y funciones nuevas (nov 2026)».
 
 # Cerro Azul — Formulario Público de Residentes
 
@@ -32,6 +32,17 @@ Ver `docs/CHANGELOG-BUGFIXES.md` entrada REDISENO-TEMA-OSCURO.
   · **🚚 Agendar mudanza** (sept 2026) — reserva de ascensor para
     mudanzas con validación de cédula del propietario
 
+## Portales y funciones nuevas (nov 2026)
+
+| Función | Dónde | Acceso | Detalle |
+|---|---|---|---|
+| **Informes contables** | `informes.html` | Propietarios | Informe mensual del contador (PDF) y mapa de gastos. Ver `docs/INFORMES-PROCEDIMIENTO-MENSUAL.md` |
+| **Informes generales** | `informes-generales.html` | Propietarios (N° formulario + apto + cédula) | Actas de asamblea por año, en PDF, desde una carpeta **privada** de Drive (`igListarActas`, `igDescargarActa`). No incluye los informes contables, que tienen su propio botón |
+| **Recuperar N° de formulario** | Portada (`index.html#recuperar`) | Pública | Solo con el N° de apto (sin torre). Muestra el correo registrado parcialmente oculto y, si la persona lo confirma, envía el código a ese correo (`rcConsultar`, `rcEnviar`). Límites: 10 consultas/hora por apto, 1 envío cada 10 min, 3 por día, 40 por hora en todo el portal |
+| **Salón social por día completo** | `salon-social.html` | Residentes | Un solo turno «Día completo», de 8 a. m. a 10 p. m., por $125.000 y una reserva por día. Las reservas antiguas de «Tarde» siguen válidas |
+| **Mantenimientos** | Botón en la portada | Pública | Enlace al portal `cerro-azul-mantenimiento` |
+| **Multas y sanciones** | `multas.html` + pestaña ⚖️ en `admin.html` | **Pública** (lectura); admin con token | Lista por mes de multados por el Consejo y de apartamentos con comparendos. Paz y salvo de comparendos al buscar un apto sin casos. Datos en la pestaña «Multas y sanciones» del Sheet. Ver `docs/spec-multas-sanciones.md` |
+
 ## Portal administrativo (sept 2026, V20 desplegado 26-Sept-2026)
 
   · **URL:** https://fabig76.github.io/cerro-azul-residentes/admin.html
@@ -42,10 +53,12 @@ Ver `docs/CHANGELOG-BUGFIXES.md` entrada REDISENO-TEMA-OSCURO.
   · Busca por apto, nombre, cédula, correo, celular o CA-XXXX
   · Edita los 143 campos del registro (básicos, residentes, vehículos,
     mascotas, emergencias, etc.)
-  · **3 pestañas de gestión:**
+  · **4 pestañas de gestión:**
     · 👥 Residentes: buscar y editar registros
     · 📦 Mudanzas: ver reservas con filtro "Próximos N días" (BUGFIX-011)
     · 🏛️ Salón Social: ver y cancelar reservas
+    · ⚖️ Multas y sanciones (nov 2026): registrar comparendos (1 → 2 → 3),
+      marcar multado con la reunión del Consejo, editar y ocultar casos
   · **IMPORTANTE:** NO elimina filas del Sheet. Solo edita.
 
 ## Portal de vigilancia (sept 2026, V19 desplegado 26-Sept-2026)
@@ -96,12 +109,38 @@ Ver `docs/CHANGELOG-BUGFIXES.md` entrada REDISENO-TEMA-OSCURO.
     · `Maestros` (26 cols, configuración)
     · `Mudanzas` (19 cols, reservas — sept 2026)
     · `Config` (admin password — sept 2026)
+    · `salon social` (reservas del salón)
+    · `Bitacora` (auditoría de cambios)
+    · `Multas y sanciones` (16 cols, casos de comparendos y multas — nov 2026;
+      se crea sola desde el portal administrativo)
   · Sheet separado `Cartera` (estado de cuenta — sept 2026):
     · pestaña por mes (`Agosto 2026`, `Septiembre 2026`, …)
     · `_Control`, `Pagos`, `PazYSalvos`
   · Sin servidor propio, sin base de datos externa
 
-## Backend Apps Script — última versión desplegada
+## Backend Apps Script — versión vigente (30-nov-2026)
+
+- `VERSION_BACKEND` en el repo: **`2026-11-30-ms4`**. Verificar con `?action=ping`.
+- Implementación en producción al 30-nov-2026, 13:19: **versión 59** (`ms2`).
+  Instalar `ms4` para que los cambios hechos a mano en el Sheet se vean sin
+  esperar 2 minutos.
+- El proyecto de Apps Script tiene **dos archivos**:
+  - `Código.gs`: copia de `apps-script/Codigo.gs`;
+  - `Semilla_multas.gs`: datos de la carga inicial de multas. **No está en este
+    repositorio público.** Al actualizar el backend, reemplace solo `Código.gs`.
+- Despliegue: siempre **«Nueva versión»** de la misma implementación, nunca una
+  implementación nueva, para no cambiar la URL.
+
+| Versión | Fecha | Cambio |
+|---|---|---|
+| `2026-11-30-ms4` | 30-nov-2026 | Multas: página pública sin caché |
+| `2026-11-30-ms2` (v59) | 30-nov-2026 | Multas y sanciones públicas |
+| `2026-11-30-ms1` (v58) | 30-nov-2026 | Módulo Multas y sanciones |
+| `2026-11-27-rc1` (v57) | 27-nov-2026 | Recuperar N° de formulario |
+| `2026-11-21-ig3` (v56) | 21-nov-2026 | Informes generales (actas) |
+| `2026-11-18-salon1` (v54) | 18-nov-2026 | Salón social por día completo |
+
+## Backend Apps Script — historial anterior (hasta oct 2026)
 
 > ⚠️ **Fuente de verdad de versiones:** este archivo puede quedar desactualizado.
 > Para la versión vigente, consultar `apps-script/README.md` (cabecera + tabla) y
@@ -162,6 +201,9 @@ Ver `docs/CHANGELOG-BUGFIXES.md` para el detalle completo de cada fix.
   · `docs/manual-admin.html` — manual del portal administrativo
   · `docs/prompt-notebooklm-video.md` — prompt para generar video instructivo
   · `docs/spec-estado-cuenta.md` — especificación del módulo de estado de cuenta
+  · `docs/spec-multas-sanciones.md` — módulo Multas y sanciones (datos, normas,
+    privacidad, despliegue y carga inicial)
+  · `docs/INFORMES-PROCEDIMIENTO-MENSUAL.md` — publicación mensual de informes contables
   · `docs/proyecto-estado-cuenta.md` — resumen operativo del módulo contable
 
 ## Contacto
