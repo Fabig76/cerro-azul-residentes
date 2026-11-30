@@ -101,6 +101,10 @@
   .ms-rejilla { grid-template-columns: 1fr; }
 }
 
+.ms-aviso { border-radius: 20px; padding: 16px 20px; background: var(--ok-fondo); color: var(--ok); font-size: 16px; line-height: 1.45; }
+.ms-aviso p { margin: 0; display: flex; gap: 12px; align-items: flex-start; }
+.ms-aviso-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-weight: 800; }
+
 /* ---------- Pestaña del portal administrativo ---------- */
 .ms-admin { display: grid; gap: 14px; }
 .ms-admin-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }

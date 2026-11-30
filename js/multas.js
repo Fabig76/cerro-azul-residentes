@@ -121,10 +121,40 @@
     });
   }
 
+  // Corte mensual: el día 30 de cada mes (o el último día, en febrero).
+  // Si hoy aún no llega el corte del mes, se usa el corte del mes anterior.
+  function fechaCorte(hoy) {
+    hoy = hoy || new Date();
+    function corteDe(anio, mes) { const ult = new Date(anio, mes + 1, 0).getDate(); return new Date(anio, mes, Math.min(30, ult)); }
+    let c = corteDe(hoy.getFullYear(), hoy.getMonth());
+    if (hoy.getDate() < c.getDate()) c = corteDe(hoy.getFullYear(), hoy.getMonth() - 1);
+    return c.getDate() + ' de ' + MESES[c.getMonth()] + ' de ' + c.getFullYear();
+  }
+
+  // Aviso cuando buscan un apartamento que no está en la lista.
+  function aviso() {
+    const box = $('#msAviso');
+    const q = ($('#msBuscar').value || '').replace(/\D/g, '');
+    box.textContent = '';
+    box.classList.add('hidden');
+    if (q.length < 3) return;
+    if (casos.some(function (c) { return c.apto === q; })) return;
+    const t = el('p', '');
+    t.appendChild(el('span', 'ms-aviso-ico', '✓'));
+    const txt = el('span', '');
+    txt.appendChild(el('strong', '', 'El apartamento ' + q + ' no tiene sanciones ni comparendos'));
+    txt.appendChild(document.createTextNode(' registrados hasta el ' + fechaCorte() + '.'));
+    t.appendChild(txt);
+    box.appendChild(t);
+    box.classList.remove('hidden');
+  }
+
   function pintar() {
+    aviso();
     const cont = $('#msMeses');
     cont.textContent = '';
     const lista = visibles();
+    if (!lista.length && !$('#msAviso').classList.contains('hidden')) return;
     if (!lista.length) {
       cont.appendChild(el('p', 'ig-vacio', casos.length ? 'Ningún apartamento coincide con el filtro.' : 'No hay comparendos ni multas publicados.'));
       return;
@@ -231,5 +261,5 @@
   });
 
   // Para pruebas automáticas.
-  window.MS = { mostrar: mostrar, nombreMes: nombreMes };
+  window.MS = { mostrar: mostrar, nombreMes: nombreMes, fechaCorte: fechaCorte, pintar: pintar };
 })();
