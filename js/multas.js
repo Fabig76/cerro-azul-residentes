@@ -1,7 +1,6 @@
 // ============================================================
-// Multas y sanciones (multas.html) — solo propietarios.
-// Ingreso con N° de formulario + apartamento + cédula del propietario
-// (misma verificación y bloqueo por intentos del estado de cuenta).
+// Multas y sanciones (multas.html) — CONSULTA PÚBLICA, sin ingreso
+// (decisión de la administración, 30-nov-2026; Reglamento PH art. 145).
 // Muestra, por mes, los apartamentos MULTADOS por el Consejo de
 // Administración (con la reunión que los multó) y los que tienen
 // comparendos (1, 2 o 3). Los datos vienen de la pestaña
@@ -14,7 +13,6 @@
 
   const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
   let casos = [];
-  let miApto = '';
   let filtro = 'todos';
 
   const $ = (s) => document.querySelector(s);
@@ -61,7 +59,6 @@
 
   function tarjeta(c) {
     const art = el('article', 'ms-caso ' + (esMultado(c) ? 'multado' : esLevantada(c) ? 'levantada' : 'n' + Math.min(c.n, 3)));
-    if (c.apto === miApto) art.classList.add('propio');
 
     const cab = el('header', 'ms-caso-cab');
     const ap = el('div', 'ms-apto');
@@ -198,72 +195,30 @@
     });
   }
 
-  function propio() {
-    const box = $('#msPropio');
-    box.textContent = '';
-    const mios = casos.filter(function (c) { return c.apto === miApto; });
-    const abiertos = mios.filter(function (c) { return !esMultado(c) && !esLevantada(c); });
-    const multas = mios.filter(esMultado);
-    box.className = 'ms-propio ' + (multas.length ? 'mal' : abiertos.length ? 'aviso' : 'bien');
-    const t = el('p', '');
-    if (!mios.length) {
-      t.appendChild(el('strong', '', 'Su apartamento ' + miApto + ' no tiene comparendos ni multas publicados. '));
-      t.appendChild(document.createTextNode('¡Gracias por contribuir a la convivencia!'));
-    } else {
-      t.appendChild(el('strong', '', 'Su apartamento ' + miApto + ': '));
-      const partes = [];
-      if (multas.length) partes.push(multas.length === 1 ? '1 multa impuesta por el Consejo' : multas.length + ' multas impuestas por el Consejo');
-      abiertos.forEach(function (c) { partes.push(c.n === 1 ? '1 comparendo vigente' : c.n + ' comparendos vigentes'); });
-      t.appendChild(document.createTextNode(partes.join(' y ') + '. Puede presentar descargos o recurso de reposición ante el Consejo de Administración dentro de los plazos del Reglamento (arts. 140 y 142).'));
-    }
-    box.appendChild(t);
-  }
-
   // ---------- Backend ----------
-  async function ingresar() {
-    const numForm = $('#msNumForm').value.trim().toUpperCase();
-    const apto = $('#msApto').value.trim();
-    const ccProp = $('#msCc').value.replace(/\D/g, '');
-    if (!numForm || !apto || !ccProp) { alerta('#ms-alert', 'Complete los tres datos.'); return; }
-    const btn = $('#btnMsIngresar');
-    btn.disabled = true; btn.textContent = 'Verificando...';
-    alerta('#ms-alert', '');
+  async function cargar() {
+    const cont = $('#msMeses');
+    cont.textContent = '';
+    cont.appendChild(el('p', 'ms-cargando', 'Cargando la lista...'));
+    alerta('#ms-alert-app', '');
     try {
-      const r = await CA.api({ action: 'msPublico', numForm: numForm, apto: apto, ccProp: ccProp });
-      if (!r || !r.ok) { alerta('#ms-alert', (r && r.error) || 'No se pudo verificar.'); return; }
-      mostrar(r, apto);
+      const r = await CA.api({ action: 'msPublico' });
+      if (!r || !r.ok) { cont.textContent = ''; alerta('#ms-alert-app', (r && r.error) || 'No se pudo cargar la lista. Intente de nuevo.'); return; }
+      mostrar(r);
     } catch (e) {
-      alerta('#ms-alert', e.message || String(e));
-    } finally {
-      btn.disabled = false; btn.textContent = 'Ingresar';
+      cont.textContent = '';
+      alerta('#ms-alert-app', e.message || String(e));
     }
   }
 
-  function mostrar(r, aptoEscrito) {
+  function mostrar(r) {
     casos = Array.isArray(r.casos) ? r.casos : [];
-    miApto = String(r.apto || aptoEscrito || '').replace(/[.,\s]/g, '');
-    $('#msUsuario').textContent = 'Apto ' + miApto + (r.nombreProp ? ' · ' + r.nombreProp : '');
-    $('#ms-login').classList.add('hidden');
-    $('#ms-app').classList.remove('hidden');
-    propio();
     resumen();
     pintar();
   }
 
-  function salir() {
-    casos = []; miApto = '';
-    $('#msCc').value = '';
-    $('#ms-app').classList.add('hidden');
-    $('#ms-login').classList.remove('hidden');
-  }
-
   document.addEventListener('DOMContentLoaded', function () {
-    if (!$('#ms-login')) return;
-    $('#btnMsIngresar').addEventListener('click', ingresar);
-    ['#msNumForm', '#msApto', '#msCc'].forEach(function (s) {
-      $(s).addEventListener('keydown', function (e) { if (e.key === 'Enter') ingresar(); });
-    });
-    $('#btnMsSalir').addEventListener('click', salir);
+    if (!$('#ms-app')) return;
     document.querySelectorAll('[data-ms-filtro]').forEach(function (b) {
       b.addEventListener('click', function () {
         filtro = b.getAttribute('data-ms-filtro');
@@ -272,6 +227,7 @@
       });
     });
     $('#msBuscar').addEventListener('input', pintar);
+    cargar();
   });
 
   // Para pruebas automáticas.

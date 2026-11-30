@@ -16,6 +16,8 @@
 
 .ms-app { max-width: 1080px; margin: 0 auto; display: grid; gap: 18px; }
 .ms-app .ig-titulo { margin: 0; }
+.ms-intro p { margin: 6px 4px 0; color: var(--gris-med); font-size: 15px; line-height: 1.5; max-width: 80ch; }
+.ms-cargando { padding: 26px; border-radius: 20px; background: var(--vd-vidrio, var(--fondo-card)); color: var(--gris-med); text-align: center; }
 
 .ms-propio { border-radius: 20px; padding: 14px 18px; font-size: 15px; line-height: 1.45; }
 .ms-propio p { margin: 0; }
