@@ -101,9 +101,50 @@
   .ms-rejilla { grid-template-columns: 1fr; }
 }
 
-.ms-aviso { border-radius: 20px; padding: 16px 20px; background: var(--ok-fondo); color: var(--ok); font-size: 16px; line-height: 1.45; }
-.ms-aviso p { margin: 0; display: flex; gap: 12px; align-items: flex-start; }
-.ms-aviso-ico { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #fff; font-weight: 800; }
+.ms-aviso { display: flex; justify-content: center; }
+.ms-cert {
+  --oro: #B8862B; --oro-claro: #E9C46A;
+  position: relative; width: 100%; max-width: 620px; padding: 26px 30px 18px; text-align: center; color: #1F2430;
+  background: radial-gradient(circle at 50% 0%, #FFFDF6, #FFF8E6 70%);
+  border: 2px solid var(--oro); border-radius: 18px;
+  box-shadow: inset 0 0 0 6px #FFFDF6, inset 0 0 0 7px var(--oro-claro), 0 18px 40px -24px rgba(120, 80, 10, .55);
+}
+.ms-cert-cab { display: flex; align-items: center; justify-content: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--oro-claro); }
+.ms-cert-logo { width: 64px; height: auto; border-radius: 8px; }
+.ms-cert-cab small { display: block; font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase; color: #7A5A1A; }
+.ms-cert-cab h3 { margin: 2px 0 0; font-family: Georgia, "Times New Roman", serif; font-size: 25px; font-weight: 700; color: #4A3510; letter-spacing: .01em; }
+.ms-cert-sello { position: relative; width: 74px; height: 92px; margin: 14px auto 4px; }
+.ms-cert-sello-ico {
+  position: relative; z-index: 1; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #F6D98A, #C9962B 70%); color: #fff; font-size: 30px;
+  box-shadow: 0 0 0 4px #FFF8E6, 0 0 0 6px var(--oro), 0 6px 14px -6px rgba(120, 80, 10, .6);
+}
+.ms-cert-cinta { position: absolute; bottom: 0; width: 20px; height: 34px; background: #137333; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); }
+.ms-cert-cinta-i { left: 18px; transform: rotate(14deg); }
+.ms-cert-cinta-d { right: 18px; transform: rotate(-14deg); }
+.ms-cert-hace { margin: 8px 0 0; font-size: 15px; color: #5E6675; }
+.ms-cert-apto { margin: 4px 0; }
+.ms-cert-apto small { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #7A5A1A; }
+.ms-cert-apto b { font-family: Georgia, "Times New Roman", serif; font-size: 52px; line-height: 1; color: #0B3D91; font-variant-numeric: tabular-nums; }
+.ms-cert-txt { margin: 6px 0 12px; font-size: 18px; line-height: 1.45; }
+.ms-cert-txt strong { color: #137333; }
+.ms-cert-felicita { margin: 0 auto 14px; max-width: 46ch; padding: 10px 14px; border-radius: 12px; background: #E6F5EC; color: #0E5A28; font-size: 15px; line-height: 1.45; }
+.ms-cert-pie { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 10px; border-top: 1px solid var(--oro-claro); font-size: 12px; color: #7A6A4A; text-align: left; }
+@media (max-width: 560px) {
+  .ms-cert { padding: 22px 16px 14px; }
+  .ms-cert-cab { flex-direction: column; gap: 6px; }
+  .ms-cert-cab h3 { font-size: 21px; }
+  .ms-cert-apto b { font-size: 44px; }
+  .ms-cert-txt { font-size: 16.5px; }
+  .ms-cert-pie { flex-direction: column; text-align: center; }
+}
+@media print {
+  body * { visibility: hidden; }
+  #msAviso, #msAviso * { visibility: visible; }
+  #msAviso { position: absolute; left: 0; top: 0; width: 100%; }
+  .ms-cert-imprimir { display: none; }
+  .ms-cert { box-shadow: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 
 /* ---------- Pestaña del portal administrativo ---------- */
 .ms-admin { display: grid; gap: 14px; }

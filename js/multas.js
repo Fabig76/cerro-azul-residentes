@@ -131,7 +131,9 @@
     return c.getDate() + ' de ' + MESES[c.getMonth()] + ' de ' + c.getFullYear();
   }
 
-  // Aviso cuando buscan un apartamento que no está en la lista.
+  // Constancia tipo "paz y salvo de comparendos" cuando buscan un
+  // apartamento que no está en la lista. Es informativa (no reemplaza
+  // un certificado firmado) e indica la fecha y hora de la consulta.
   function aviso() {
     const box = $('#msAviso');
     const q = ($('#msBuscar').value || '').replace(/\D/g, '');
@@ -139,13 +141,52 @@
     box.classList.add('hidden');
     if (q.length < 3) return;
     if (casos.some(function (c) { return c.apto === q; })) return;
-    const t = el('p', '');
-    t.appendChild(el('span', 'ms-aviso-ico', '✓'));
-    const txt = el('span', '');
-    txt.appendChild(el('strong', '', 'El apartamento ' + q + ' no tiene sanciones ni comparendos'));
-    txt.appendChild(document.createTextNode(' registrados hasta el ' + fechaCorte() + '.'));
-    t.appendChild(txt);
-    box.appendChild(t);
+
+    const cert = el('article', 'ms-cert');
+    cert.setAttribute('aria-label', 'Constancia de convivencia del apartamento ' + q);
+    const cab = el('header', 'ms-cert-cab');
+    const logo = el('img', 'ms-cert-logo'); logo.src = 'assets/logo.jpg'; logo.alt = 'Cerro Azul';
+    cab.appendChild(logo);
+    const ct = el('div', '');
+    ct.appendChild(el('small', '', 'Conjunto Residencial Cerro Azul P.H.'));
+    ct.appendChild(el('h3', '', 'Paz y salvo de comparendos'));
+    cab.appendChild(ct);
+    cert.appendChild(cab);
+
+    const sello = el('div', 'ms-cert-sello');
+    sello.setAttribute('aria-hidden', 'true');
+    sello.appendChild(el('span', 'ms-cert-sello-ico', '★'));
+    sello.appendChild(el('span', 'ms-cert-cinta ms-cert-cinta-i'));
+    sello.appendChild(el('span', 'ms-cert-cinta ms-cert-cinta-d'));
+    cert.appendChild(sello);
+
+    cert.appendChild(el('p', 'ms-cert-hace', 'La Administración hace constar que el'));
+    const ap = el('p', 'ms-cert-apto');
+    ap.appendChild(el('small', '', 'Apartamento'));
+    ap.appendChild(el('b', '', q));
+    cert.appendChild(ap);
+    const txt = el('p', 'ms-cert-txt');
+    txt.appendChild(document.createTextNode('no registra '));
+    txt.appendChild(el('strong', '', 'sanciones ni comparendos'));
+    txt.appendChild(document.createTextNode(' hasta el ' + fechaCorte() + '.'));
+    cert.appendChild(txt);
+
+    const fel = el('p', 'ms-cert-felicita');
+    fel.appendChild(el('strong', '', '¡Felicitaciones!'));
+    fel.appendChild(document.createTextNode(' Gracias por cumplir el Manual de Convivencia y aportar a una comunidad más tranquila.'));
+    cert.appendChild(fel);
+
+    const ahora = new Date();
+    const pie = el('footer', 'ms-cert-pie');
+    pie.appendChild(el('span', '', 'Consulta del ' + ahora.getDate() + ' de ' + MESES[ahora.getMonth()] + ' de ' + ahora.getFullYear() +
+      ', ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0') + '. Constancia informativa según la minuta de comparendos.'));
+    const imp = el('button', 'btn btn-secondary btn-sm ms-cert-imprimir', 'Imprimir');
+    imp.type = 'button';
+    imp.addEventListener('click', function () { window.print(); });
+    pie.appendChild(imp);
+    cert.appendChild(pie);
+
+    box.appendChild(cert);
     box.classList.remove('hidden');
   }
 

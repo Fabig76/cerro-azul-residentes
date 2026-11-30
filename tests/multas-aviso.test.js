@@ -35,8 +35,11 @@ describe('aviso al buscar', () => {
   it('apartamento que no está en la lista: muestra el aviso con el número', () => {
     const a = buscar('402');
     expect(a.classList.contains('hidden')).toBe(false);
-    expect(a.textContent).toMatch(/El apartamento 402 no tiene sanciones ni comparendos/);
-    expect(a.textContent).toMatch(/registrados hasta el \d{1,2} de \w+ de \d{4}\./);
+    expect(a.textContent).toMatch(/Paz y salvo de comparendos/);
+    expect(a.querySelector('.ms-cert-apto b').textContent).toBe('402');
+    expect(a.textContent).toMatch(/no registra sanciones ni comparendos/);
+    expect(a.textContent).toMatch(/Felicitaciones/);
+    expect(a.textContent).toMatch(/hasta el \d{1,2} de \w+ de \d{4}\./);
   });
   it('apartamento que sí está: no muestra el aviso y sí su tarjeta', () => {
     const a = buscar('1610');
