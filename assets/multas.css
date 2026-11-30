@@ -1,0 +1,125 @@
+/* ============================================================
+   Multas y sanciones (multas.html) y su pestaña en admin.html.
+   Prefijo "ms-". Reutiliza .ig-* de informes-generales.css y los
+   colores de styles.css (claro y oscuro).
+   ============================================================ */
+:root {
+  --ms-rojo: #C5221F; --ms-rojo-fondo: #FDECEA; --ms-rojo-borde: #F3B9B5;
+  --ms-ambar: #9A5B00; --ms-ambar-fondo: #FFF4DE; --ms-ambar-borde: #F2D29A;
+  --ms-gris-fondo: #F1F3F7;
+}
+:root[data-tema="oscuro"] {
+  --ms-rojo: #FF8A80; --ms-rojo-fondo: rgba(197, 34, 31, .16); --ms-rojo-borde: rgba(255, 138, 128, .35);
+  --ms-ambar: #FFC870; --ms-ambar-fondo: rgba(243, 146, 0, .14); --ms-ambar-borde: rgba(255, 200, 112, .3);
+  --ms-gris-fondo: rgba(255, 255, 255, .06);
+}
+
+.ms-app { max-width: 1080px; margin: 0 auto; display: grid; gap: 18px; }
+.ms-app .ig-titulo { margin: 0; }
+
+.ms-propio { border-radius: 20px; padding: 14px 18px; font-size: 15px; line-height: 1.45; }
+.ms-propio p { margin: 0; }
+.ms-propio.bien { background: var(--ok-fondo); color: var(--ok); }
+.ms-propio.aviso { background: var(--ms-ambar-fondo); color: var(--ms-ambar); }
+.ms-propio.mal { background: var(--ms-rojo-fondo); color: var(--ms-rojo); }
+
+.ms-ruta { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; counter-reset: none; }
+.ms-ruta li { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 18px; background: var(--vd-vidrio, var(--fondo-card)); box-shadow: var(--sombra-1); font-size: 13.5px; color: var(--gris-med); }
+.ms-ruta b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; background: var(--ms-ambar-fondo); color: var(--ms-ambar); }
+.ms-ruta strong { display: block; color: var(--gris-tx); font-size: 14px; }
+.ms-ruta .ms-ruta-multa b { background: var(--ms-rojo-fondo); color: var(--ms-rojo); }
+
+.ms-resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.ms-cifra { padding: 14px 18px; border-radius: 20px; background: var(--vd-vidrio, var(--fondo-card)); box-shadow: var(--sombra-1); }
+.ms-cifra b { display: block; font-size: 32px; line-height: 1.05; letter-spacing: -.02em; color: var(--gris-tx); font-variant-numeric: tabular-nums; }
+.ms-cifra span { font-size: 13.5px; color: var(--gris-med); }
+.ms-cifra:first-child b { color: var(--ms-rojo); }
+
+.ms-filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ms-chip { border: 1px solid var(--gris-borde); background: var(--fondo-card); color: var(--gris-tx); font: inherit; font-size: 14px; padding: 7px 14px; border-radius: 999px; cursor: pointer; }
+.ms-chip.activo { background: var(--acento); border-color: var(--acento); color: #fff; }
+.ms-buscar { margin-left: auto; min-width: 180px; max-width: 220px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--gris-borde); background: var(--campo); color: var(--gris-tx); font: inherit; font-size: 14px; }
+
+.ms-mes { display: grid; gap: 14px; }
+.ms-mes + .ms-mes { margin-top: 10px; }
+.ms-mes-titulo { display: flex; align-items: baseline; gap: 12px; margin: 6px 4px 0; padding-bottom: 8px; border-bottom: 2px solid var(--gris-borde); font-size: 22px; letter-spacing: -.01em; color: var(--gris-tx); }
+.ms-mes-titulo small { font-size: 14px; font-weight: 500; color: var(--gris-med); }
+
+.ms-grupo { display: grid; gap: 12px; }
+.ms-grupo h4 { display: flex; align-items: center; gap: 10px; margin: 4px 4px 0; font-size: 15px; }
+.ms-grupo h4 strong { display: block; color: var(--gris-tx); }
+.ms-grupo h4 small { display: block; font-weight: 500; font-size: 13.5px; color: var(--gris-med); }
+.ms-grupo-ico { flex: none; width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; }
+.ms-grupo-multa .ms-grupo-ico { background: var(--ms-rojo-fondo); color: var(--ms-rojo); }
+.ms-grupo-seg .ms-grupo-ico { background: var(--ms-ambar-fondo); color: var(--ms-ambar); }
+
+.ms-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.ms-caso { position: relative; display: grid; gap: 8px; padding: 14px 16px 12px 20px; border-radius: 20px; background: var(--vd-vidrio, var(--fondo-card)); box-shadow: var(--sombra-1); overflow: hidden; }
+.ms-caso::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--gris-borde); }
+.ms-caso.multado::before { background: var(--ms-rojo); }
+.ms-caso.n3::before { background: #E0661B; }
+.ms-caso.n2::before { background: #E2A21A; }
+.ms-caso.propio { box-shadow: 0 0 0 2px var(--acento), var(--sombra-1); }
+.ms-caso-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.ms-apto small { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--gris-med); }
+.ms-apto b { font-size: 30px; line-height: 1; letter-spacing: -.02em; color: var(--gris-tx); font-variant-numeric: tabular-nums; }
+.ms-estado { display: grid; justify-items: end; gap: 6px; }
+.ms-sello { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--ms-ambar-fondo); color: var(--ms-ambar); border: 1px solid var(--ms-ambar-borde); white-space: nowrap; }
+.ms-caso.multado .ms-sello { background: var(--ms-rojo); color: #fff; border-color: var(--ms-rojo); }
+.ms-caso.levantada .ms-sello { background: var(--ms-gris-fondo); color: var(--gris-med); border-color: var(--gris-borde); }
+.ms-puntos { display: flex; gap: 4px; align-items: center; }
+.ms-puntos i { width: 10px; height: 10px; border-radius: 50%; background: var(--gris-borde); font-style: normal; }
+.ms-puntos i.on { background: #E2A21A; }
+.ms-caso.n3 .ms-puntos i.on, .ms-caso.multado .ms-puntos i.on { background: var(--ms-rojo); }
+.ms-caso .ms-puntos i.ms-mazo { width: auto; height: auto; border-radius: 0; background: none; font-size: 14px; line-height: 1; color: var(--gris-borde); margin-left: 3px; }
+.ms-caso .ms-puntos i.ms-mazo.on { background: none; color: var(--ms-rojo); }
+.ms-infraccion { margin: 0; font-size: 15px; line-height: 1.4; color: var(--gris-tx); font-weight: 600; }
+.ms-reunion, .ms-sancion { margin: 0; font-size: 13.5px; color: var(--gris-med); }
+.ms-reunion strong { color: var(--ms-rojo); font-weight: 600; }
+.ms-detalle summary { cursor: pointer; font-size: 13.5px; color: var(--acento); }
+.ms-historial { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 13.5px; }
+.ms-historial li { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 5px 9px; border-radius: 10px; background: var(--ms-gris-fondo); color: var(--gris-tx); }
+.ms-historial li > span:only-child { grid-column: 1 / -1; }
+.ms-historial time { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gris-med); }
+.ms-norma { margin: 8px 0 0; font-size: 13px; color: var(--gris-med); line-height: 1.4; }
+
+.ms-normas { border-radius: 20px; padding: 14px 18px; background: var(--vd-vidrio, var(--fondo-card)); box-shadow: var(--sombra-1); font-size: 14px; color: var(--gris-med); }
+.ms-normas summary { cursor: pointer; font-weight: 700; color: var(--gris-tx); }
+.ms-normas ul { margin: 10px 0; padding-left: 18px; display: grid; gap: 8px; line-height: 1.45; }
+.ms-normas strong { color: var(--gris-tx); }
+.ms-normas p { margin: 0; }
+
+@media (max-width: 760px) {
+  .ms-ruta { grid-template-columns: 1fr 1fr; }
+  .ms-resumen { gap: 8px; }
+  .ms-cifra { padding: 10px 12px; }
+  .ms-cifra b { font-size: 24px; }
+  .ms-cifra span { font-size: 12px; line-height: 1.25; display: block; }
+  .ms-buscar { margin-left: 0; max-width: none; flex: 1 1 100%; }
+  .ms-rejilla { grid-template-columns: 1fr; }
+}
+
+/* ---------- Pestaña del portal administrativo ---------- */
+.ms-admin { display: grid; gap: 14px; }
+.ms-admin-barra { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+.ms-admin-barra .filtro { display: grid; gap: 4px; font-size: 13px; color: var(--gris-med); }
+.ms-admin-barra select, .ms-admin-barra input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--gris-borde); background: var(--campo); color: var(--gris-tx); font: inherit; }
+.ms-admin-tabla { width: 100%; border-collapse: collapse; font-size: 14px; }
+.ms-admin-tabla th { text-align: left; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--gris-med); padding: 8px; border-bottom: 2px solid var(--gris-borde); }
+.ms-admin-tabla td { padding: 8px; border-bottom: 1px solid var(--linea); vertical-align: top; color: var(--gris-tx); }
+.ms-admin-tabla td.ap { font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ms-admin-tabla .ms-sello { display: inline-block; }
+.ms-admin-tabla tr.multado .ms-sello { background: var(--ms-rojo); color: #fff; border-color: var(--ms-rojo); }
+.ms-admin-tabla tr.oculto td { opacity: .55; }
+.ms-admin-acciones { display: flex; flex-wrap: wrap; gap: 6px; }
+.ms-admin-mes td { background: var(--ms-gris-fondo); font-weight: 700; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--gris-med); }
+.ms-admin-scroll { overflow-x: auto; }
+.ms-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
+.ms-form .field { margin: 0; }
+.ms-form .ancho { grid-column: 1 / -1; }
+.ms-form textarea { min-height: 84px; }
+.ms-ayuda { font-size: 13px; color: var(--gris-med); margin: 0; }
+.ms-modal { max-width: 680px; width: calc(100% - 32px); max-height: calc(100vh - 40px); overflow-y: auto; }
+@media (max-width: 640px) { .ms-form { grid-template-columns: 1fr; } }
+.ms-modal h3 { color: var(--gris-tx); }
+.ms-form .filtro-check { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--gris-tx); }

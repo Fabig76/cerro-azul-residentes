@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#0066CC" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1419" media="(prefers-color-scheme: dark)">
+  <title>Multas y sanciones — Cerro Azul</title>
+  <link rel="icon" href="assets/logo.jpg">
+  <link rel="stylesheet" href="assets/styles.css?v=20261107">
+  <link rel="stylesheet" href="assets/vidrio.css?v=20261112">
+  <link rel="stylesheet" href="assets/inicio.css?v=20261114">
+  <link rel="stylesheet" href="assets/informes-generales.css?v=20261121">
+  <link rel="stylesheet" href="assets/multas.css?v=20261130">
+  <script>
+      // Anti-FOUC: aplica el tema antes de que el CSS termine de cargar.
+      // Sin esto, el usuario vería un flash blanco al cargar la pagina.
+      (function() {
+        try {
+          var guardado = localStorage.getItem('cerro-azul-tema');
+          var prefiSO = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var tema = guardado || (prefiSO ? 'oscuro' : 'claro');
+          document.documentElement.setAttribute('data-tema', tema);
+        } catch (e) { /* sin localStorage: queda en claro */ }
+      })();
+    </script>
+  <script src="js/config.js?v=20261028"></script>
+  <script src="js/common.js?v=20261101"></script>
+  <script src="js/multas.js?v=20261130"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <img src="assets/logo.jpg" alt="Logo Urbanización Cerro Azul" class="logo">
+      <div class="header-text">
+        <h1>Urbanización Cerro Azul</h1>
+        <p class="sub">Multas y sanciones · Solo propietarios</p>
+        <p class="nit">NIT 900770444 · Bello / Niquía</p>
+      </div>
+    <button type="button" class="tema-toggle" id="temaToggle" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
+      <svg class="icono-luna" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+      <svg class="icono-sol" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+    </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- VISTA 1: INGRESO (solo propietarios) -->
+    <section id="ms-login" class="lookup-box">
+      <h3>⚖️ Multas y sanciones</h3>
+      <p>Lista de apartamentos con <strong>comparendos</strong> y de los <strong>multados por el Consejo de Administración</strong>, como lo ordena el artículo 145 del Reglamento de Propiedad Horizontal. Espacio exclusivo para <strong>propietarios</strong>: ingrese con su <strong>N° de formulario</strong>, su <strong>N° de apartamento</strong> y la <strong>cédula del propietario</strong>.</p>
+      <div id="ms-alert" class="alert hidden" role="alert" aria-live="polite"></div>
+      <div class="field">
+        <label for="msNumForm">N° de formulario <span class="req">*</span></label>
+        <input type="text" id="msNumForm" placeholder="Ej: CA-0042" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="msApto">N° de apartamento <span class="req">*</span></label>
+        <input type="text" id="msApto" placeholder="Ej: 101, 202B" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="msCc">Cédula del propietario <span class="req">*</span></label>
+        <input type="text" id="msCc" placeholder="Solo números, sin puntos ni guiones" inputmode="numeric" autocomplete="off">
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="btnMsIngresar">Ingresar</button>
+      <p class="nota-pie">¿Olvidó su N° de formulario? <a href="index.html#recuperar">Recupérelo aquí</a>.</p>
+    </section>
+
+    <!-- VISTA 2: LISTA -->
+    <section id="ms-app" class="ms-app hidden" aria-live="polite">
+      <div class="ig-cabeza">
+        <h2 class="ig-titulo">Multas y sanciones</h2>
+        <div class="ig-usuario"><span id="msUsuario"></span><button type="button" class="btn btn-secondary btn-sm" id="btnMsSalir">Salir</button></div>
+      </div>
+      <div id="ms-alert-app" class="alert hidden" role="alert"></div>
+
+      <div id="msPropio" class="ms-propio"></div>
+
+      <ol class="ms-ruta" aria-label="Cómo funciona">
+        <li><b>1</b><span><strong>1.er comparendo</strong>Llamado de atención por escrito.</span></li>
+        <li><b>2</b><span><strong>2.º comparendo</strong>Citación a descargos.</span></li>
+        <li><b>3</b><span><strong>3.er comparendo</strong>El caso pasa al Consejo de Administración.</span></li>
+        <li class="ms-ruta-multa"><b>⚖</b><span><strong>Multa</strong>La impone el Consejo, con debido proceso.</span></li>
+      </ol>
+
+      <div class="ms-resumen" id="msResumen"></div>
+
+      <div class="ms-filtros" role="group" aria-label="Filtrar">
+        <button type="button" class="ms-chip activo" data-ms-filtro="todos">Todos</button>
+        <button type="button" class="ms-chip" data-ms-filtro="multados">Multados</button>
+        <button type="button" class="ms-chip" data-ms-filtro="seguimiento">Con comparendos</button>
+        <input type="search" id="msBuscar" class="ms-buscar" placeholder="Buscar apartamento" inputmode="numeric" aria-label="Buscar apartamento">
+      </div>
+
+      <div id="msMeses"></div>
+
+      <details class="ms-normas">
+        <summary>Normas que sustentan esta lista</summary>
+        <ul>
+          <li><strong>Reglamento de Propiedad Horizontal, art. 145, num. 1:</strong> autoriza publicar en lugares de amplia circulación de la Unidad la lista de los infractores, con indicación expresa del hecho que origina la sanción. El num. 2 limita cada multa a dos veces la cuota de administración, y la suma de multas a diez.</li>
+          <li><strong>Reglamento, arts. 137 a 142:</strong> el Consejo de Administración califica los incumplimientos y aplica las sanciones con debido proceso: comunicación escrita, <strong>5 días calendario</strong> para presentar descargos, decisión en sesión especial y <strong>recurso de reposición</strong> dentro de los 5 días calendario siguientes a la notificación.</li>
+          <li><strong>Reglamento, arts. 61, 62, 63 y 66:</strong> obligaciones y prohibiciones de propietarios y tenedores, normas de parqueaderos, y sanción por su infracción. El propietario responde solidariamente por sus tenedores (art. 61, lit. k).</li>
+          <li><strong>Manual de Convivencia, num. 29:</strong> primero llamado de atención; si la conducta se repite, multa de una (1) a cinco (5) cuotas de administración según la gravedad, que se factura en el siguiente periodo. Los numerales citados en cada caso señalan la norma incumplida.</li>
+          <li><strong>Ley 675 de 2001, arts. 59 y 60:</strong> tipos de sanción (publicación, multas y restricción de bienes comunes no esenciales) y su imposición con debido proceso.</li>
+          <li><strong>Decreto 768 de 2025:</strong> el comité de convivencia atiende los conflictos sin perjuicio de las acciones de policía (art. 2.2.8.18.12.1.8); las copropiedades pueden restringir el consumo de sustancias psicoactivas en sus áreas (art. 2.2.8.18.11.3); y no se admiten pruebas obtenidas violando la privacidad de la habitación (art. 2.2.8.18.12.1.1, parágrafo).</li>
+        </ul>
+        <p>Por protección de datos (Ley 1581 de 2012) la lista muestra solo el número del apartamento y la conducta, sin nombres ni datos de los menores de edad. Si considera que hay un error en su caso, escriba a la administración.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>
+      Urbanización Cerro Azul · NIT 900770444 · Bello / Niquía<br>
+      Multas y sanciones — Ley 675 de 2001, Reglamento de PH art. 145 y Ley 1581 de 2012<br>
+      urb.cerroazul@gmail.com
+    </p>
+  </footer>
+<script src="js/asistente.js?v=3"></script>
+<script>
+      // Toggle de tema claro/oscuro. Sincroniza localStorage con el atributo data-tema en <html>.
+      (function() {
+        var btn = document.getElementById('temaToggle');
+        if (!btn) return;
+        btn.addEventListener('click', function() {
+          var html = document.documentElement;
+          var actual = html.getAttribute('data-tema') === 'oscuro' ? 'oscuro' : 'claro';
+          var nuevo = actual === 'oscuro' ? 'claro' : 'oscuro';
+          html.setAttribute('data-tema', nuevo);
+          try { localStorage.setItem('cerro-azul-tema', nuevo); } catch (e) {}
+          // Anuncia a lectores de pantalla el cambio
+          btn.setAttribute('aria-label', nuevo === 'oscuro' ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro');
+        });
+      })();
+    </script>
+<script src="js/vidrio.js?v=20261114"></script>
+</body>
+</html>

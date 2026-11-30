@@ -7,6 +7,7 @@
   <title>Portal Administrativo — Cerro Azul</title>
   <link rel="icon" href="assets/logo.jpg">
   <link rel="stylesheet" href="assets/styles.css?v=20261107">
+  <link rel="stylesheet" href="assets/multas.css?v=20261130">
   <link rel="stylesheet" href="assets/vidrio.css?v=20261112">
 </head>
 <body class="tema-admin">
@@ -49,6 +50,7 @@
           <button type="button" class="btn btn-primary" id="btnNavResidentes">👥 Residentes</button>
           <button type="button" class="btn btn-secondary" id="btnNavMudanzas">📦 Mudanzas</button>
           <button type="button" class="btn btn-secondary" id="btnNavSalon">🏛️ Salón Social</button>
+          <button type="button" class="btn btn-secondary" id="btnNavMultas">⚖️ Multas y sanciones</button>
         </div>
         <button type="button" class="btn btn-ghost" id="btnLogout">Cerrar sesión</button>
       </div>
@@ -111,6 +113,35 @@
         </div>
         <div id="salonList"></div>
       </div>
+
+      <!-- MULTAS Y SANCIONES (js/multas-admin.js) -->
+      <div id="tab-multas-admin" class="hidden ms-admin">
+        <div class="ms-admin-barra">
+          <label class="filtro">
+            <span>Mostrar</span>
+            <select id="msFiltroEstado">
+              <option value="todos" selected>Todos</option>
+              <option value="abiertos">Con comparendos (sin multa)</option>
+              <option value="3">3 comparendos (pasan al Consejo)</option>
+              <option value="Multado">Multados</option>
+              <option value="Multa levantada">Multa levantada</option>
+            </select>
+          </label>
+          <label class="filtro">
+            <span>Apartamento</span>
+            <input type="search" id="msFiltroApto" placeholder="Ej: 903" inputmode="numeric">
+          </label>
+          <button type="button" class="btn btn-primary" id="btnMsNuevoComparendo">➕ Registrar comparendo</button>
+          <button type="button" class="btn btn-secondary" id="btnMsActualizar">🔄 Actualizar lista</button>
+          <a class="btn btn-ghost" href="multas.html" target="_blank" rel="noopener">👁️ Ver como propietario</a>
+        </div>
+        <p class="ms-ayuda">Cada fila es un caso: los comparendos de un apartamento hasta que el Consejo lo multa. Al registrar un comparendo, el estado sube solo (1 → 2 → 3). Al tercero, lleve el caso al Consejo y, cuando lo multe, use <strong>Marcar multado</strong> e indique la reunión. Los datos quedan en la pestaña <strong>«Multas y sanciones»</strong> del Sheet y se ven en el portal de propietarios (botón «Multas y sanciones»).</p>
+        <div id="msAdminVacio" class="alert alert-info hidden">
+          La pestaña aún no tiene casos.
+          <button type="button" class="btn btn-primary btn-sm" id="btnMsSembrar">Cargar los casos de los Consejos de septiembre y noviembre</button>
+        </div>
+        <div id="msAdminLista" class="ms-admin-scroll"></div>
+      </div>
     </div>
 
     <!-- VISTA 3: MODAL CANCELAR RESERVA -->
@@ -129,6 +160,54 @@
       </div>
     </div>
 
+    <!-- MULTAS: registrar comparendo -->
+    <div id="modal-ms-comparendo" class="modal-overlay hidden">
+      <div class="modal-content ms-modal">
+        <h3>➕ Registrar comparendo</h3>
+        <p class="ms-ayuda">Si el apartamento ya tiene un caso abierto (1, 2 o 3 comparendos), se suma a ese caso; si no, se abre uno nuevo.</p>
+        <div class="ms-form">
+          <div class="field"><label for="msCApto">N° de apartamento (sin torre)</label><input type="text" id="msCApto" inputmode="numeric" placeholder="Ej: 903"></div>
+          <div class="field"><label for="msCFecha">Fecha del comparendo</label><input type="date" id="msCFecha"></div>
+          <div class="field ancho"><label for="msCTipo">Tipo de infracción</label><select id="msCTipo"></select></div>
+          <p class="ms-ayuda ancho" id="msCNorma"></p>
+          <div class="field ancho"><label for="msCDetalle">Novedad que se publica (opcional)</label><input type="text" id="msCDetalle" maxlength="200" placeholder="Si lo deja vacío se usa el texto del tipo. No escriba nombres ni datos de menores."></div>
+          <div class="field ancho"><label for="msCNotas">Notas internas (no se publican)</label><input type="text" id="msCNotas" maxlength="300" placeholder="Ej: N° de comparendo de la minuta, vigilante, placa"></div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-secondary" id="btnMsCCancelar">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnMsCGuardar">Guardar comparendo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MULTAS: editar caso / marcar multado -->
+    <div id="modal-ms-caso" class="modal-overlay hidden">
+      <div class="modal-content ms-modal">
+        <h3 id="msETitulo">Editar caso</h3>
+        <div class="ms-form">
+          <div class="field"><label for="msEApto">N° de apartamento</label><input type="text" id="msEApto" inputmode="numeric"></div>
+          <div class="field"><label for="msEEstado">Estado</label>
+            <select id="msEEstado">
+              <option>1 comparendo</option><option>2 comparendos</option><option>3 comparendos</option><option>Multado</option><option>Multa levantada</option>
+            </select></div>
+          <div class="field"><label for="msEN">N° de comparendos acumulados</label><input type="number" id="msEN" min="1" max="99"></div>
+          <div class="field"><label for="msEFechaUltimo">Fecha del último comparendo</label><input type="date" id="msEFechaUltimo"></div>
+          <div class="field ancho"><label for="msEInfraccion">Infracción (se publica)</label><input type="text" id="msEInfraccion" maxlength="300"></div>
+          <div class="field ancho"><label for="msEHistorial">Novedades (una por línea: AAAA-MM-DD · texto)</label><textarea id="msEHistorial" maxlength="3000"></textarea></div>
+          <div class="field ancho"><label for="msENorma">Norma aplicada</label><input type="text" id="msENorma" maxlength="600"></div>
+          <div class="field ancho ms-multa"><label for="msEReunion">Reunión del Consejo que multó</label><input type="text" id="msEReunion" list="msReuniones" maxlength="200" placeholder="Consejo de Administración, reunión del 27 de noviembre de 2026"><datalist id="msReuniones"></datalist></div>
+          <div class="field ms-multa"><label for="msEFechaReunion">Fecha de la reunión</label><input type="date" id="msEFechaReunion"></div>
+          <div class="field ms-multa"><label for="msESancion">Sanción (opcional)</label><input type="text" id="msESancion" maxlength="200" placeholder="Ej: Multa de 1 cuota de administración"></div>
+          <div class="field ancho"><label for="msENotas">Notas internas (no se publican)</label><input type="text" id="msENotas" maxlength="1000"></div>
+          <label class="filtro-check ancho"><input type="checkbox" id="msEPublicar" checked> <span>Publicar en el portal de propietarios</span></label>
+        </div>
+        <div>
+          <button type="button" class="btn btn-secondary" id="btnMsECancelar">Cancelar</button>
+          <button type="button" class="btn btn-primary" id="btnMsEGuardar">Guardar cambios</button>
+        </div>
+      </div>
+    </div>
+
   </main>
 
   <footer class="site-footer">
@@ -143,6 +222,7 @@
 <script src="js/common.js?v=20261028"></script>
 <script src="js/admin.js?v=20261107"></script>
 
+<script src="js/multas-admin.js?v=20261130"></script>
 <script src="js/asistente.js?v=3"></script>
 <script src="js/vidrio.js?v=20261114"></script>
 </body>
