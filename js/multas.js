@@ -121,10 +121,81 @@
     });
   }
 
+  // Corte mensual: el día 30 de cada mes (o el último día, en febrero).
+  // Si hoy aún no llega el corte del mes, se usa el corte del mes anterior.
+  function fechaCorte(hoy) {
+    hoy = hoy || new Date();
+    function corteDe(anio, mes) { const ult = new Date(anio, mes + 1, 0).getDate(); return new Date(anio, mes, Math.min(30, ult)); }
+    let c = corteDe(hoy.getFullYear(), hoy.getMonth());
+    if (hoy.getDate() < c.getDate()) c = corteDe(hoy.getFullYear(), hoy.getMonth() - 1);
+    return c.getDate() + ' de ' + MESES[c.getMonth()] + ' de ' + c.getFullYear();
+  }
+
+  // Constancia tipo "paz y salvo de comparendos" cuando buscan un
+  // apartamento que no está en la lista. Es informativa (no reemplaza
+  // un certificado firmado) e indica la fecha y hora de la consulta.
+  function aviso() {
+    const box = $('#msAviso');
+    const q = ($('#msBuscar').value || '').replace(/\D/g, '');
+    box.textContent = '';
+    box.classList.add('hidden');
+    if (q.length < 3) return;
+    if (casos.some(function (c) { return c.apto === q; })) return;
+
+    const cert = el('article', 'ms-cert');
+    cert.setAttribute('aria-label', 'Constancia de convivencia del apartamento ' + q);
+    const cab = el('header', 'ms-cert-cab');
+    const logo = el('img', 'ms-cert-logo'); logo.src = 'assets/logo.jpg'; logo.alt = 'Cerro Azul';
+    cab.appendChild(logo);
+    const ct = el('div', '');
+    ct.appendChild(el('small', '', 'Conjunto Residencial Cerro Azul P.H.'));
+    ct.appendChild(el('h3', '', 'Paz y salvo de comparendos'));
+    cab.appendChild(ct);
+    cert.appendChild(cab);
+
+    const sello = el('div', 'ms-cert-sello');
+    sello.setAttribute('aria-hidden', 'true');
+    sello.appendChild(el('span', 'ms-cert-sello-ico', '★'));
+    sello.appendChild(el('span', 'ms-cert-cinta ms-cert-cinta-i'));
+    sello.appendChild(el('span', 'ms-cert-cinta ms-cert-cinta-d'));
+    cert.appendChild(sello);
+
+    cert.appendChild(el('p', 'ms-cert-hace', 'La Administración hace constar que el'));
+    const ap = el('p', 'ms-cert-apto');
+    ap.appendChild(el('small', '', 'Apartamento'));
+    ap.appendChild(el('b', '', q));
+    cert.appendChild(ap);
+    const txt = el('p', 'ms-cert-txt');
+    txt.appendChild(document.createTextNode('no registra '));
+    txt.appendChild(el('strong', '', 'sanciones ni comparendos'));
+    txt.appendChild(document.createTextNode(' hasta el ' + fechaCorte() + '.'));
+    cert.appendChild(txt);
+
+    const fel = el('p', 'ms-cert-felicita');
+    fel.appendChild(el('strong', '', '¡Felicitaciones!'));
+    fel.appendChild(document.createTextNode(' Gracias por cumplir el Manual de Convivencia y aportar a una comunidad más tranquila.'));
+    cert.appendChild(fel);
+
+    const ahora = new Date();
+    const pie = el('footer', 'ms-cert-pie');
+    pie.appendChild(el('span', '', 'Consulta del ' + ahora.getDate() + ' de ' + MESES[ahora.getMonth()] + ' de ' + ahora.getFullYear() +
+      ', ' + String(ahora.getHours()).padStart(2, '0') + ':' + String(ahora.getMinutes()).padStart(2, '0') + '. Constancia informativa según la minuta de comparendos.'));
+    const imp = el('button', 'btn btn-secondary btn-sm ms-cert-imprimir', 'Imprimir');
+    imp.type = 'button';
+    imp.addEventListener('click', function () { window.print(); });
+    pie.appendChild(imp);
+    cert.appendChild(pie);
+
+    box.appendChild(cert);
+    box.classList.remove('hidden');
+  }
+
   function pintar() {
+    aviso();
     const cont = $('#msMeses');
     cont.textContent = '';
     const lista = visibles();
+    if (!lista.length && !$('#msAviso').classList.contains('hidden')) return;
     if (!lista.length) {
       cont.appendChild(el('p', 'ig-vacio', casos.length ? 'Ningún apartamento coincide con el filtro.' : 'No hay comparendos ni multas publicados.'));
       return;
@@ -231,5 +302,5 @@
   });
 
   // Para pruebas automáticas.
-  window.MS = { mostrar: mostrar, nombreMes: nombreMes };
+  window.MS = { mostrar: mostrar, nombreMes: nombreMes, fechaCorte: fechaCorte, pintar: pintar };
 })();
