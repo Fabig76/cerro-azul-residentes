@@ -367,6 +367,7 @@
     <li><a href="#seccion-3">Sección 3 — Pestaña Residentes: editar un registro</a></li>
     <li><a href="#seccion-4">Sección 4 — Pestaña Mudanzas: ver y filtrar</a></li>
     <li><a href="#seccion-5">Sección 5 — Pestaña Salón Social: ver y cancelar</a></li>
+    <li><a href="#seccion-5b">Sección 5B — Pestaña Multas y sanciones</a></li>
     <li><a href="#seccion-6">Sección 6 — Cerrar sesión</a></li>
     <li><a href="#preguntas">Preguntas frecuentes</a></li>
     <li><a href="#errores">Errores comunes y cómo resolverlos</a></li>
@@ -394,7 +395,7 @@
     (no necesitas el CA-XXXX de cada uno). También puedes ver las
     mudanzas agendadas y las reservas del salón social.</p>
 
-    <h3>Las 3 pestañas principales</h3>
+    <h3>Las 4 pestañas principales</h3>
     <div class="info info-blue">
       <p><strong>👥 Residentes:</strong> buscar por apto, nombre, cédula,
       correo, celular o CA-XXXX. Ver los 143 campos del registro. Editar
@@ -410,6 +411,12 @@
       <p><strong>🏛️ Salón Social:</strong> ver todas las reservas del salón,
       filtrar por estado, ver comprobantes, cancelar reservas si el
       comprobante es falso o no se hizo el pago.</p>
+    </div>
+
+    <div class="info info-blue">
+      <p><strong>⚖️ Multas y sanciones</strong> (nov 2026): registrar comparendos,
+      llevar los casos al Consejo, marcarlos como multados y publicarlos en la
+      página pública. Ver la <a href="#seccion-5b">Sección 5B</a>.</p>
     </div>
 
     <h3>¿Qué necesito para usarlo?</h3>
@@ -849,6 +856,82 @@
     <h3>Si NO quieres cancelar la reserva</h3>
     <p>Solo cierra el modal con "Cancelar (no borrar)" o la X. La reserva
     seguirá activa.</p>
+
+  </div>
+</div>
+
+<!-- ============================================================== -->
+<!-- SECCIÓN 5B: MULTAS Y SANCIONES (nov 2026)                       -->
+<!-- ============================================================== -->
+<div class="section-manual" id="seccion-5b">
+  <div class="section-header">
+    <div class="section-num">5B</div>
+    <div>
+      <h2>Sección 5B — Pestaña Multas y sanciones</h2>
+      <p>Comparendos, multas del Consejo y la página pública</p>
+    </div>
+  </div>
+  <div class="section-body">
+
+    <h3>¿Qué es?</h3>
+    <p>Cada fila es un <strong>caso</strong>: los comparendos de un apartamento
+    hasta que el Consejo de Administración lo multa. Los casos se guardan en la
+    pestaña <strong>«Multas y sanciones»</strong> del Sheet y se ven en la página
+    pública <strong>multas.html</strong> (botón «Multas y sanciones» de la portada),
+    agrupados por mes.</p>
+
+    <h3>Los estados</h3>
+    <ul>
+      <li><strong>1 comparendo</strong>: llamado de atención por escrito.</li>
+      <li><strong>2 comparendos</strong>: citación a descargos.</li>
+      <li><strong>3 comparendos</strong>: el caso pasa al Consejo.</li>
+      <li><strong>Multado</strong>: el Consejo impuso la multa (se indica la reunión).</li>
+      <li><strong>Multa levantada</strong>: el Consejo la revocó.</li>
+    </ul>
+
+    <h3>Registrar un comparendo</h3>
+    <div class="step">
+      <ol>
+        <li>Toque <strong>➕ Registrar comparendo</strong>, o <strong>➕ Comparendo</strong> en la fila del apartamento.</li>
+        <li>Escriba el N° de apartamento (sin torre) y la fecha, y elija el tipo de infracción. La norma aparece sola.</li>
+        <li>Opcional: la novedad que se publica (sin nombres ni datos de menores) y notas internas (no se publican).</li>
+        <li>Toque <strong>Guardar comparendo</strong>. El estado sube solo: 1 → 2 → 3.</li>
+      </ol>
+    </div>
+
+    <h3>Marcar multado (después de la reunión del Consejo)</h3>
+    <div class="step">
+      <ol>
+        <li>Filtre por <strong>«3 comparendos (pasan al Consejo)»</strong>.</li>
+        <li>En cada caso multado toque <strong>⚖️ Marcar multado</strong>.</li>
+        <li>Escriba la reunión (p. ej. «Consejo de Administración, reunión del 27 de noviembre de 2026») y la fecha. La sanción es opcional.</li>
+        <li>Toque <strong>Guardar cambios</strong>. En la página pública aparece con el sello rojo <strong>MULTADO</strong>.</li>
+      </ol>
+    </div>
+    <p>Si el apartamento vuelve a tener un comparendo después de la multa, el sistema
+    abre un <strong>caso nuevo</strong> y no toca el anterior.</p>
+
+    <h3>Ocultar o corregir un caso</h3>
+    <ul>
+      <li><strong>✏️ Editar</strong>: corrige cualquier dato. Quite el chulo de
+      <strong>«Publicar en el portal de propietarios»</strong> para que no se vea
+      en la página pública; el historial queda guardado.</li>
+      <li>También puede editar directamente la pestaña del Sheet: los cambios se
+      ven al recargar la página (backend <code>ms4</code>).</li>
+    </ul>
+
+    <div class="info info-orange">
+      <p><strong>⚠️ Privacidad:</strong> la página es pública. Publique solo el
+      número del apartamento y la conducta. Para casos de menores o de consumo de
+      sustancias, use textos generales («Conducta contraria a la convivencia en
+      zonas comunes»). Plazos del Reglamento: 5 días calendario para descargos y
+      5 para el recurso de reposición (arts. 140 y 142).</p>
+    </div>
+
+    <h3>Paz y salvo de comparendos</h3>
+    <p>Si alguien busca en la página pública un apartamento que no tiene casos, ve
+    una constancia «Paz y salvo de comparendos» con corte al día 30 de cada mes,
+    que puede imprimir.</p>
 
   </div>
 </div>

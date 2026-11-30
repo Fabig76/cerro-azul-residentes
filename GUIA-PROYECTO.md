@@ -196,6 +196,11 @@
     · Fila 1 congelada con formato azul Cerro Azul (#0066CC), texto blanco, negrita
     · Validación de "Diligencia como" (Propietario / Tenedor / Otro / Encargado)
       (V36+: "Encargado" es valor independiente con mismos privilegios que Tenedor / Otro)
+  · **"Multas y sanciones"** (nov 2026, 16 columnas): un caso por fila
+    (ID, apto, estado 1/2/3 comparendos o Multado, infracción publicable,
+    historial, norma, reunión del Consejo, Publicar SI/NO, notas internas).
+    Se crea sola desde el portal admin y la lee la página pública `multas.html`.
+    Ver `docs/spec-multas-sanciones.md`
   · **"Maestros"** (auxiliar, vacía): Apto | Estado | Notas
     · Pensada para validaciones futuras contra listado de aptos del conjunto
 
@@ -785,6 +790,20 @@ python3 scripts/generar-qr.py "https://fabig76.github.io/cerro-azul-residentes/"
 ---
 
 ## Historial de cambios
+
+  · **30-Nov-2026 — Multas y sanciones** (`2026-11-30-ms1`…`ms4`)
+    · Página pública `multas.html` (botón en la portada): multados por el Consejo
+      y comparendos, agrupados por mes, con norma citada y paz y salvo de
+      comparendos al buscar un apto sin casos
+    · Pestaña ⚖️ en `admin.html` (`js/multas-admin.js`, aditivo) y pestaña
+      «Multas y sanciones» en el Sheet
+    · `Semilla_multas.gs` solo en Apps Script: datos reales fuera del repo público
+    · Detalle: `docs/spec-multas-sanciones.md`
+
+  · **18 a 27-Nov-2026 — Salón por día completo, informes generales, recuperar código**
+    · `salon1` (v54): un solo turno de 8 a. m. a 10 p. m., una reserva por día
+    · `ig3` (v56): actas de asamblea por año, solo propietarios, carpeta privada
+    · `rc1` (v57): recuperar el N° de formulario con el apto y correo oculto
 
   · **23-Sept-2026 — Bugfixes post-deploy del módulo de mudanzas**
     · Merge PR #1 (módulo mudanzas) + commits docs ya en historial inferior

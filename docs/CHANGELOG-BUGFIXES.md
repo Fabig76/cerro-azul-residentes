@@ -12,6 +12,51 @@
 
 ---
 
+## FEAT · Multas y sanciones (30-Nov-2026)
+
+**Estado:** ✅ En producción. Frontend publicado y backend `ms2` (implementación 59).
+Pendiente instalar `ms4`, que quita la caché.
+
+**Qué es:** página pública `multas.html` (botón en la portada), pestaña
+⚖️ en `admin.html` (script aditivo `js/multas-admin.js`, sin tocar `js/admin.js`)
+y pestaña «Multas y sanciones» en el Sheet. Especificación completa:
+`docs/spec-multas-sanciones.md`.
+
+**Decisiones y hallazgos:**
+- **Página pública.** Primero pedía el ingreso del propietario. Por decisión de la
+  administración quedó **pública**.
+- **Caché quitada.** `ms2` guardaba la respuesta 2 minutos y solo la borraba al
+  escribir desde el portal admin. Las filas agregadas a mano en el Sheet tardaban
+  en verse (el público vio «6» en lugar de «43»). `ms4` lee el Sheet en cada consulta.
+- **Datos fuera del repo.** El primer push se bloqueó porque la semilla con
+  apartamentos e infracciones estaba en `Codigo.gs`, en un repositorio público.
+  Se movió a `Semilla_multas.gs`, que existe solo en Apps Script, y hay una prueba
+  que impide volver a subirla.
+- **Constantes en un solo archivo.** `MS_R_SEP` y `MS_R_NOV` viven solo en
+  `Semilla_multas.gs`. Si se definen en los dos archivos, Apps Script no compila.
+- **Paz y salvo de comparendos.** Al buscar un apartamento sin casos aparece una
+  constancia con corte al día 30 de cada mes.
+
+**Pruebas:** `tests/multas.test.js` y `tests/multas-aviso.test.js`. Suite completa:
+195 ✓ y 1 omitida.
+
+---
+
+## FEAT · Recuperar N° de formulario, informes generales y salón por día completo (18 a 27-Nov-2026)
+
+- **Recuperar N° de formulario** (`2026-11-27-rc1`, implementación 57): desde la
+  portada, con el N° de apto. Muestra el correo parcialmente oculto y envía el
+  código solo a ese correo (`rcConsultar`, `rcEnviar`), con límites anti-abuso.
+  Pruebas: `tests/recuperar-codigo.test.js`.
+- **Informes generales** (`2026-11-21-ig3`, implementación 56): actas de asamblea
+  por año, solo para propietarios, desde una carpeta privada de Drive
+  (`igListarActas`, `igDescargarActa`). Pruebas: `tests/informes-generales.test.js`.
+- **Salón social por día completo** (`2026-11-18-salon1`, implementación 54): un
+  solo turno de 8 a. m. a 10 p. m. ($125.000) y una reserva por día. Las reservas
+  antiguas de «Tarde» se respetan. Pruebas: `tests/salon-turno-unico.test.js`.
+
+---
+
 ## FEAT · Rediseño "vidrio" como capa aditiva — verificación (12-Nov-2026)
 
 **Estado:** 🟡 Verificado en automático (T2–T3). **Pendiente:** revisión
