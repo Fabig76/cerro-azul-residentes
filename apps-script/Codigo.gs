@@ -50,7 +50,7 @@ function verificarEsquema_(sheet) {
 }
 
 // AUD-T17: permite saber qué versión responde en producción
-const VERSION_BACKEND = '2026-11-30-ms1';
+const VERSION_BACKEND = '2026-11-30-ms2';
 function ping_() { return { ok: true, version: VERSION_BACKEND, tz: Session.getScriptTimeZone(), hora: Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss') }; }
 
 // AUD-T18: ejecutar desde el editor antes de cada despliegue. Lanza si algo falta.
@@ -6537,6 +6537,7 @@ function msEscribir_(sh, o, fila) {
   valores[MS_COL.fechaUltimo] = o.fechaUltimo; valores[MS_COL.mes] = o.mes; valores[MS_COL.publicar] = o.publicar ? 'SI' : 'NO';
   valores[MS_COL.notas] = o.notas; valores[MS_COL.creado] = o.creado || ahora; valores[MS_COL.actualizado] = ahora;
   sh.getRange(fila, 1, 1, MS_HEADERS.length).setValues([valores.map(function (v) { return safeCell_(String(v === undefined ? '' : v)); })]);
+  msLimpiarCache_();
 }
 
 function msLimpio_(s, max) { return String(s === null || s === undefined ? '' : s).replace(/\r/g, '').trim().slice(0, max || 500); }
@@ -6643,10 +6644,15 @@ function msSembrar() {
   }
 }
 
-// ---------- Portal de propietarios (multas.html) ----------
-function msPublico(data) {
-  const v = ecVerificarAcceso(data || {});
-  if (!v.ok) return v;
+// ---------- Página pública (multas.html) ----------
+// Consulta abierta, sin ingreso (decisión de la administración, 30-nov-2026):
+// el Reglamento de PH (art. 145 num. 1) permite publicar la lista de
+// infractores. Solo filas con Publicar = SI, solo N° de apto y conducta;
+// nunca notas internas. Respuesta en caché 2 minutos para no sobrecargar.
+function msPublico() {
+  const cache = CacheService.getScriptCache();
+  const guardado = cache.get('ms_publico');
+  if (guardado) { try { return JSON.parse(guardado); } catch (e) { /* recalcula */ } }
   const publicos = msLeerTodo_().filter(function (c) { return c.publicar; }).map(function (c) {
     return { apto: c.apto, estado: c.estado, n: c.n, infraccion: c.infraccion,
       historial: c.historial ? c.historial.split('\n').map(function (l) { return l.trim(); }).filter(Boolean) : [],
@@ -6654,8 +6660,13 @@ function msPublico(data) {
       fechaUltimo: c.fechaUltimo, mes: msMesDe_(c) };
   });
   publicos.sort(function (a, b) { return (b.mes || '').localeCompare(a.mes || '') || (parseInt(a.apto, 10) - parseInt(b.apto, 10)); });
-  return { ok: true, apto: v.apto, nombreProp: v.nombreProp, casos: publicos };
+  const r = { ok: true, casos: publicos };
+  try { cache.put('ms_publico', JSON.stringify(r), 120); } catch (e) { /* respuesta muy grande: sin caché */ }
+  return r;
 }
+
+// Cada cambio desde el portal admin borra la caché para que se vea de inmediato.
+function msLimpiarCache_() { try { CacheService.getScriptCache().remove('ms_publico'); } catch (e) { /* sin caché */ } }
 
 // La carga inicial (MS_SEMILLA) NO está en este repositorio público: va en un
 // archivo aparte del proyecto de Apps Script (Semilla_multas.gs), que solo

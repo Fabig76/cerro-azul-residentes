@@ -35,7 +35,7 @@
       <img src="assets/logo.jpg" alt="Logo Urbanización Cerro Azul" class="logo">
       <div class="header-text">
         <h1>Urbanización Cerro Azul</h1>
-        <p class="sub">Multas y sanciones · Solo propietarios</p>
+        <p class="sub">Multas y sanciones · Consulta pública</p>
         <p class="nit">NIT 900770444 · Bello / Niquía</p>
       </div>
     <button type="button" class="tema-toggle" id="temaToggle" aria-label="Cambiar tema claro u oscuro" title="Cambiar tema">
@@ -58,36 +58,13 @@
   </header>
 
   <main>
-    <!-- VISTA 1: INGRESO (solo propietarios) -->
-    <section id="ms-login" class="lookup-box">
-      <h3>⚖️ Multas y sanciones</h3>
-      <p>Lista de apartamentos con <strong>comparendos</strong> y de los <strong>multados por el Consejo de Administración</strong>, como lo ordena el artículo 145 del Reglamento de Propiedad Horizontal. Espacio exclusivo para <strong>propietarios</strong>: ingrese con su <strong>N° de formulario</strong>, su <strong>N° de apartamento</strong> y la <strong>cédula del propietario</strong>.</p>
-      <div id="ms-alert" class="alert hidden" role="alert" aria-live="polite"></div>
-      <div class="field">
-        <label for="msNumForm">N° de formulario <span class="req">*</span></label>
-        <input type="text" id="msNumForm" placeholder="Ej: CA-0042" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="msApto">N° de apartamento <span class="req">*</span></label>
-        <input type="text" id="msApto" placeholder="Ej: 101, 202B" autocomplete="off">
-      </div>
-      <div class="field">
-        <label for="msCc">Cédula del propietario <span class="req">*</span></label>
-        <input type="text" id="msCc" placeholder="Solo números, sin puntos ni guiones" inputmode="numeric" autocomplete="off">
-      </div>
-      <button type="button" class="btn btn-primary btn-block" id="btnMsIngresar">Ingresar</button>
-      <p class="nota-pie">¿Olvidó su N° de formulario? <a href="index.html#recuperar">Recupérelo aquí</a>.</p>
-    </section>
-
-    <!-- VISTA 2: LISTA -->
-    <section id="ms-app" class="ms-app hidden" aria-live="polite">
-      <div class="ig-cabeza">
-        <h2 class="ig-titulo">Multas y sanciones</h2>
-        <div class="ig-usuario"><span id="msUsuario"></span><button type="button" class="btn btn-secondary btn-sm" id="btnMsSalir">Salir</button></div>
+    <!-- LISTA PÚBLICA (sin ingreso) -->
+    <section id="ms-app" class="ms-app" aria-live="polite">
+      <div class="ms-intro">
+        <h2 class="ig-titulo">⚖️ Multas y sanciones</h2>
+        <p>Apartamentos con <strong>comparendos</strong> y apartamentos <strong>multados por el Consejo de Administración</strong>, con la novedad y la norma incumplida, como lo permite el artículo 145 del Reglamento de Propiedad Horizontal. Busque su apartamento con el número, sin la torre.</p>
       </div>
       <div id="ms-alert-app" class="alert hidden" role="alert"></div>
-
-      <div id="msPropio" class="ms-propio"></div>
 
       <ol class="ms-ruta" aria-label="Cómo funciona">
         <li><b>1</b><span><strong>1.er comparendo</strong>Llamado de atención por escrito.</span></li>
@@ -117,7 +94,7 @@
           <li><strong>Ley 675 de 2001, arts. 59 y 60:</strong> tipos de sanción (publicación, multas y restricción de bienes comunes no esenciales) y su imposición con debido proceso.</li>
           <li><strong>Decreto 768 de 2025:</strong> el comité de convivencia atiende los conflictos sin perjuicio de las acciones de policía (art. 2.2.8.18.12.1.8); las copropiedades pueden restringir el consumo de sustancias psicoactivas en sus áreas (art. 2.2.8.18.11.3); y no se admiten pruebas obtenidas violando la privacidad de la habitación (art. 2.2.8.18.12.1.1, parágrafo).</li>
         </ul>
-        <p>Por protección de datos (Ley 1581 de 2012) la lista muestra solo el número del apartamento y la conducta, sin nombres ni datos de los menores de edad. Si considera que hay un error en su caso, escriba a la administración.</p>
+        <p>Por protección de datos (Ley 1581 de 2012) la lista muestra solo el número del apartamento y la conducta, sin nombres ni datos de los menores de edad. Si su apartamento aparece y considera que hay un error, puede presentar descargos o recurso de reposición ante el Consejo de Administración dentro de los plazos del Reglamento (arts. 140 y 142), o escribir a la administración.</p>
       </details>
     </section>
   </main>

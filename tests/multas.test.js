@@ -26,17 +26,19 @@ function hojaFalsa() {
   return { filas, getLastRow: () => filas.length, getMaxRows: () => 1000, setFrozenRows: () => {}, getRange: rango };
 }
 
-let ctx, hojas, verif, bitacora;
+let ctx, hojas, verif, bitacora, cache;
 beforeEach(() => {
   hojas = {};
   verif = { ok: true, apto: '402', nombreProp: 'Ana Pérez' };
   bitacora = [];
+  cache = {};
   const ss = { getSheetByName: (n) => hojas[n] || null, insertSheet: (n) => (hojas[n] = hojaFalsa()) };
   ctx = vm.createContext({
     console, Logger: { log: () => {} },
     SpreadsheetApp: { openById: () => ss },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
-    Utilities: { formatDate: (d) => d.toISOString().slice(0, 16).replace('T', ' ') }
+    Utilities: { formatDate: (d) => d.toISOString().slice(0, 16).replace('T', ' ') },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache[k] || null, put: (k, v) => { cache[k] = v; }, remove: (k) => { delete cache[k]; } }) }
   });
   vm.runInContext(CODIGO, ctx);
   vm.runInContext(SEMILLA, ctx);
@@ -121,12 +123,23 @@ describe('flujo de comparendos', () => {
 });
 
 describe('msPublico (portal de propietarios)', () => {
-  it('exige la verificación del propietario', () => {
+  it('es pública: no pide datos del propietario ni devuelve datos de quien consulta', () => {
     ctx.msSembrar();
-    verif = { ok: false, error: 'Datos no coinciden' };
-    const r = ctx.msPublico({});
-    expect(r.ok).toBe(false);
-    expect(r.casos).toBeUndefined();
+    verif = { ok: false, error: 'no debería usarse' };
+    const r = ctx.msPublico();
+    expect(r.ok).toBe(true);
+    expect(r.casos.length).toBe(17);
+    expect(r.apto).toBeUndefined();
+    expect(r.nombreProp).toBeUndefined();
+  });
+
+  it('usa caché y la borra cuando el administrador cambia algo', () => {
+    ctx.msAgregarComparendo({ apto: '450', fecha: '2026-12-01', tipo: 'ruido' });
+    expect(ctx.msPublico().casos.length).toBe(1);
+    expect(cache.ms_publico).toBeTruthy();
+    ctx.msAgregarComparendo({ apto: '451', fecha: '2026-12-02', tipo: 'ruido' });
+    expect(cache.ms_publico).toBeUndefined();
+    expect(ctx.msPublico().casos.length).toBe(2);
   });
 
   it('no publica filas marcadas NO ni las notas internas', () => {
@@ -154,6 +167,7 @@ describe('enrutamiento y seguridad', () => {
   it('las acciones de edición exigen token de administrador; la consulta de propietarios no', () => {
     for (const a of ['msListar', 'msGuardar', 'msAgregarComparendo', 'msSembrar']) expect(Array.from(vm.runInContext('ACTIONS_ADMIN', ctx))).toContain(a);
     expect(Array.from(vm.runInContext('ACTIONS_ADMIN', ctx))).not.toContain('msPublico');
+    expect(CODIGO).not.toMatch(/const MS_R_(SEP|NOV)/); // están en Semilla_multas.gs: no duplicar
   });
   it('la página de propietarios no pinta HTML a partir de datos', () => {
     const js = fs.readFileSync(raiz('js/multas.js'), 'utf-8') + fs.readFileSync(raiz('js/multas-admin.js'), 'utf-8');
@@ -161,6 +175,7 @@ describe('enrutamiento y seguridad', () => {
   });
   it('la portada enlaza "Multas y sanciones" y admin.html carga su script antes de vidrio.js', () => {
     expect(fs.readFileSync(raiz('index.html'), 'utf-8')).toMatch(/href="multas\.html"[\s\S]{0,900}Multas y sanciones/);
+    expect(fs.readFileSync(raiz('multas.html'), 'utf-8')).not.toMatch(/msCc|cédula del propietario/i);
     const guiones = [...fs.readFileSync(raiz('admin.html'), 'utf-8').matchAll(/<script src="js\/([\w-]+)\.js/g)].map((m) => m[1]);
     expect(guiones).toEqual(['config', 'common', 'admin', 'multas-admin', 'asistente', 'vidrio']);
   });
