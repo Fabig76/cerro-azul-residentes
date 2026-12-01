@@ -242,7 +242,7 @@
         gh.appendChild(el('span', 'ms-grupo-ico', '!'));
         const t = el('span', '');
         t.appendChild(el('strong', '', 'Con comparendos, aún sin multa'));
-        t.appendChild(el('small', '', 'Al tercer comparendo el caso pasa al Consejo de Administración'));
+        t.appendChild(el('small', '', 'Al tercer comparendo o llamado de atención, el caso pasa a evaluación del Consejo de Administración'));
         gh.appendChild(t);
         g.appendChild(gh);
         const rej = el('div', 'ms-rejilla');
@@ -260,7 +260,7 @@
     const nMult = casos.filter(esMultado).length;
     const nSeg = casos.filter(function (c) { return !esMultado(c) && !esLevantada(c); }).length;
     const n3 = casos.filter(function (c) { return !esMultado(c) && !esLevantada(c) && c.n >= 3; }).length;
-    [[nMult, 'multas impuestas por el Consejo'], [nSeg, 'apartamentos con comparendos sin multa'], [n3, 'casos que pasan al Consejo']].forEach(function (x) {
+    [[nMult, 'multas impuestas por el Consejo'], [nSeg, 'apartamentos con comparendos sin multa'], [n3, 'casos en evaluación del Consejo']].forEach(function (x) {
       const d = el('div', 'ms-cifra');
       d.appendChild(el('b', '', String(x[0])));
       d.appendChild(el('span', '', x[1]));
