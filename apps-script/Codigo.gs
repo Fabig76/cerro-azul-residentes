@@ -50,7 +50,7 @@ function verificarEsquema_(sheet) {
 }
 
 // AUD-T17: permite saber qué versión responde en producción
-const VERSION_BACKEND = '2026-11-30-ms4';
+const VERSION_BACKEND = '2026-11-30-mora1';
 function ping_() { return { ok: true, version: VERSION_BACKEND, tz: Session.getScriptTimeZone(), hora: Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss') }; }
 
 // AUD-T18: ejecutar desde el editor antes de cada despliegue. Lanza si algo falta.
@@ -3782,17 +3782,21 @@ function verificarMoraApto(apto) {
 
     const cartera = ssCartera.getSheetByName(pestanaVigente);
     if (!cartera) return { enMora: false, mesesProm: 0, error: 'Pestaña ' + pestanaVigente + ' no existe' };
+    // BUGFIX-MORA-SALON (30-nov-2026): antes se leían columnas FIJAS (K y L).
+    // La pestaña "Octubre 2026" trae 2 columnas más (tercero, tipoloc), así
+    // que se leía el SALDO EN PESOS como si fueran meses: un apto que debía
+    // $321 aparecía con "321 meses" de mora. Ahora se ubican las columnas por
+    // su ENCABEZADO ("meses prom", "total cartera"), igual que el estado de cuenta.
     const dataCartera = cartera.getDataRange().getValues();
-    for (let i = 3; i < dataCartera.length; i++) {
-      if (String(dataCartera[i][0]).trim() === String(apto).trim()) {
-        const mesesProm = parseInt(dataCartera[i][11]) || 0;
-        return {
-          enMora: mesesProm >= 2,
-          mesesProm: mesesProm,
-          pestana: pestanaVigente,
-          totalCartera: dataCartera[i][10] || 0
-        };
-      }
+    const r = ecBuscarAptoEnFilas(dataCartera, apto);
+    if (r) {
+      const mesesProm = Math.floor(r.mesesProm) || 0;
+      return {
+        enMora: mesesProm >= 2,
+        mesesProm: mesesProm,
+        pestana: pestanaVigente,
+        totalCartera: r.totalCartera
+      };
     }
     return { enMora: false, mesesProm: 0, error: 'Apto no en cartera' };
   } catch (e) {
