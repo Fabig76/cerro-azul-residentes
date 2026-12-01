@@ -12,6 +12,31 @@
 
 ---
 
+## BUGFIX-MORA-SALON · El salón bloqueaba por "mora" a apartamentos con saldos pequeños (30-Nov-2026)
+
+**Síntoma:** el portal del salón mostraba «Apartamento en mora (321 meses)» a un
+apartamento que debía **$321**.
+
+**Causa:** `verificarMoraApto` leía columnas **fijas**: L como «meses prom» y K como
+«total cartera». La pestaña de cartera «Octubre 2026» (ACTIVO desde el 10-nov)
+trae dos columnas más, «tercero» y «tipoloc». Con eso, la columna L pasó a ser el
+**saldo en pesos**, y cualquier saldo de $2 o más se tomaba como «2 o más meses».
+Con los datos de octubre, el error bloqueaba **331** apartamentos; solo **137**
+tienen de verdad 2 o más meses en mora.
+
+**Corrección** (`2026-11-30-mora1`): se ubican las columnas por su encabezado con
+`ecBuscarAptoEnFilas`, la misma función que usa el estado de cuenta. Si faltan los
+encabezados, no se bloquea a nadie.
+
+**Pruebas:** `tests/salon-mora-columnas.test.js`, con el formato nuevo, el anterior,
+meses decimales y encabezados faltantes. También se verificó contra la cartera
+real de octubre: con la corrección quedan 137 bloqueados.
+
+**Lección:** nunca leer la cartera por posición de columna; el contador cambia el
+formato del Excel.
+
+---
+
 ## FEAT · Multas y sanciones (30-Nov-2026)
 
 **Estado:** ✅ En producción. Frontend publicado y backend `ms2` (implementación 59).
