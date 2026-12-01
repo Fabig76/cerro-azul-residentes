@@ -190,8 +190,10 @@
     box.classList.remove('hidden');
   }
 
-  function pintar() {
-    aviso();
+  // conAviso = false mientras la persona escribe: el paz y salvo espera a que
+  // termine (si no, al escribir «2503» aparecería un instante el del «250»).
+  function pintar(conAviso) {
+    if (conAviso !== false) aviso(); else { $('#msAviso').classList.add('hidden'); $('#msAviso').textContent = ''; }
     const cont = $('#msMeses');
     cont.textContent = '';
     const lista = visibles();
@@ -297,7 +299,12 @@
         pintar();
       });
     });
-    $('#msBuscar').addEventListener('input', pintar);
+    let tAviso = null;
+    $('#msBuscar').addEventListener('input', function () {
+      pintar(false);
+      clearTimeout(tAviso);
+      tAviso = setTimeout(function () { pintar(true); }, 700);
+    });
     cargar();
   });
 
