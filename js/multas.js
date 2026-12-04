@@ -275,7 +275,7 @@
     cont.appendChild(el('p', 'ms-cargando', 'Cargando la lista...'));
     alerta('#ms-alert-app', '');
     try {
-      const r = await CA.api({ action: 'msPublico' });
+      const r = await CA.api({ action: 'msPublico' }, { timeoutMs: 25000, reintentos: 2, onReintento: function (n, total) { cont.textContent = ''; cont.appendChild(el('p', 'ms-cargando', 'El servidor está lento. Reintentando (' + n + ' de ' + total + ')…')); } });
       if (!r || !r.ok) { cont.textContent = ''; alerta('#ms-alert-app', (r && r.error) || 'No se pudo cargar la lista. Intente de nuevo.'); return; }
       mostrar(r);
     } catch (e) {
