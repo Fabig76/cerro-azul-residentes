@@ -50,7 +50,7 @@ function verificarEsquema_(sheet) {
 }
 
 // AUD-T17: permite saber qué versión responde en producción
-const VERSION_BACKEND = '2026-11-30-mora1';
+const VERSION_BACKEND = '2026-12-04-ele1';
 function ping_() { return { ok: true, version: VERSION_BACKEND, tz: Session.getScriptTimeZone(), hora: Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd HH:mm:ss') }; }
 
 // AUD-T18: ejecutar desde el editor antes de cada despliegue. Lanza si algo falta.
@@ -432,7 +432,8 @@ function doGet(e) {
         e.parameter.torre,
         e.parameter.ascensor,
         e.parameter.desde,
-        e.parameter.hasta
+        e.parameter.hasta,
+        e.parameter.tipo
       );
       return jsonOut(r);
     }
@@ -1202,7 +1203,13 @@ const MUDANZAS_NUM_COLS       = 23;  // V37: 19 + 3 check + 1 descripcion
 const MUDANZAS_HEADER_ROW     = 1;
 const MUDANZAS_TORRES         = ['1', '2', '3'];
 const MUDANZAS_ASCENSOR       = 'A';
-const MUDANZAS_ANTICIPACION_DIAS = 2;
+const MUDANZAS_ANTICIPACION_DIAS = 2;           // mudanzas completas (Salida / Ingreso del arrendatario)
+const MUDANZAS_ANTICIPACION_DIAS_ELEMENTOS = 1; // dic-2026: salida o ingreso de ELEMENTOS, 1 día calendario
+const MUDANZAS_TIPOS_ELEMENTOS = ['SalidaElementos', 'IngresoElementos'];
+// Días de anticipación según el tipo. Tipo desconocido o vacío → el más estricto (2).
+function mudDiasAnticipacion_(tipo) {
+  return MUDANZAS_TIPOS_ELEMENTOS.indexOf(String(tipo || '').trim()) !== -1 ? MUDANZAS_ANTICIPACION_DIAS_ELEMENTOS : MUDANZAS_ANTICIPACION_DIAS;
+}
 const MUDANZAS_CANCELACION_HORAS = 24;
 const MUDANZAS_LOCK_TIMEOUT_MS   = 30000;
 // Usamos getScriptLock() en lugar de getDocumentLock() porque
@@ -1708,7 +1715,7 @@ function verificarPropietario(numForm, apto, ccProp) {
 // ---------------------------------------------------------------------
 // Endpoint 4.2: dispMudanzas
 // ---------------------------------------------------------------------
-function dispMudanzas(torre, ascensor, desde, hasta) {
+function dispMudanzas(torre, ascensor, desde, hasta, tipo) {
   torre = String(torre || '').trim();
   ascensor = String(ascensor || '').trim().toUpperCase();
   desde = String(desde || '').trim();
@@ -1735,7 +1742,7 @@ function dispMudanzas(torre, ascensor, desde, hasta) {
 
   const hoy = new Date();
   const minFecha = new Date(hoy);
-  minFecha.setDate(minFecha.getDate() + MUDANZAS_ANTICIPACION_DIAS);
+  minFecha.setDate(minFecha.getDate() + mudDiasAnticipacion_(tipo));
   const minFechaStr = Utilities.formatDate(minFecha, 'America/Bogota', 'yyyy-MM-dd');
 
   const resultado = slotsTeoricos.map(s => {
@@ -1805,10 +1812,12 @@ function reservarMudanza(data) {
 
   const hoy = new Date();
   const minFecha = new Date(hoy);
-  minFecha.setDate(minFecha.getDate() + MUDANZAS_ANTICIPACION_DIAS);
+  const diasAnt = mudDiasAnticipacion_(tipoMudanza);
+  minFecha.setDate(minFecha.getDate() + diasAnt);
   const minFechaStr = Utilities.formatDate(minFecha, 'America/Bogota', 'yyyy-MM-dd');
   if (fecha < minFechaStr) {
-    return { ok: false, error: 'Las mudanzas deben agendarse con al menos ' + MUDANZAS_ANTICIPACION_DIAS + ' días calendario de anticipación. Próxima fecha disponible: ' + minFechaStr + '.' };
+    const que = diasAnt === 1 ? 'La entrada o salida de elementos debe agendarse con al menos 1 día' : 'Las mudanzas deben agendarse con al menos ' + diasAnt + ' días';
+    return { ok: false, error: que + ' calendario de anticipación. Próxima fecha disponible: ' + minFechaStr + '.' };
   }
 
   if (!verif.correoProp || verif.correoProp.indexOf('@') === -1) {
@@ -5002,7 +5011,8 @@ const MANUAL_CERRO = (
 "6. Agendar una mudanza\n" +
 "6.1 Reglas\n" +
 "* Solo se usa el ascensor A de cada torre (el ascensor B queda para los residentes).\n" +
-"* Se reserva con al menos 2 días (48 horas) de anticipación.\n" +
+"* Mudanza completa (salida o ingreso del arrendatario): al menos 2 días calendario de anticipación.\n" +
+"* Salida o ingreso de elementos (muebles, electrodomésticos, cajas): al menos 1 día calendario de anticipación (desde el día siguiente).\n" +
 "* La agenda el propietario o la inmobiliaria autorizada. El arrendatario no puede agendarla.\n" +
 "* No hay servicio domingos ni festivos. Aunque el calendario permita elegir un festivo, la vigilancia no permitirá el ingreso.\n" +
 "6.2 Horarios\n" +
@@ -5309,7 +5319,7 @@ const MANUAL_CERRO = (
 "Mudanzas\n" +
 "* ¿Cómo agendo una mudanza? → Pestaña \"Agendar mudanza\", con código CA, apartamento y cédula del propietario (ver sección 6).\n" +
 "* Soy arrendatario, ¿puedo agendarla? → No. La agenda el propietario o la inmobiliaria autorizada.\n" +
-"* ¿Con cuánta anticipación? → Al menos 2 días (48 horas).\n" +
+"* ¿Con cuánta anticipación? → Mudanza completa: al menos 2 días. Salida o ingreso de elementos: al menos 1 día (desde el día siguiente).\n" +
 "* ¿Puedo el domingo o un festivo? → No hay servicio domingos ni festivos.\n" +
 "* ¿Qué ascensor uso? → El ascensor A de su torre.\n" +
 "* ¿Cómo cancelo? → Escriba a urb.cerroazul@gmail.com con su código MD y su apartamento, hasta 24 horas antes.\n" +
