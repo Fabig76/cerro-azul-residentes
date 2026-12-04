@@ -14,8 +14,24 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
+  // Una llamada al backend. Para LECTURAS se puede pedir opts.reintentos (n.º de
+  // intentos extra): si Google tarda más de opts.timeoutMs en arrancar el script
+  // o la conexión falla, se reintenta. Nunca usar reintentos en escrituras.
   async function api(payload, opts) {
     opts = opts || {};
+    const reintentos = Math.max(0, opts.reintentos | 0);
+    for (let intento = 0; ; intento++) {
+      try {
+        return await apiUnaVez(payload, opts);
+      } catch (e) {
+        const reintentable = e && (e.lento || e.name === 'TypeError');
+        if (!reintentable || intento >= reintentos) throw e;
+        if (typeof opts.onReintento === 'function') opts.onReintento(intento + 2, reintentos + 1);
+      }
+    }
+  }
+
+  async function apiUnaVez(payload, opts) {
     const method = opts.method || 'POST';
     const timeoutMs = opts.timeoutMs || 45000;
     if (navigator.onLine === false) throw new Error('Sin conexión a internet. Revise su red e intente de nuevo.');
@@ -40,7 +56,11 @@
       }
       return j;
     } catch (e) {
-      if (e && e.name === 'AbortError') throw new Error('El servidor tardó demasiado en responder. Intente de nuevo.');
+      if (e && e.name === 'AbortError') {
+        const err = new Error('El servidor tardó demasiado en responder. Intente de nuevo.');
+        err.lento = true;
+        throw err;
+      }
       throw e;
     } finally { clearTimeout(t); }
   }

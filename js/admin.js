@@ -14,7 +14,15 @@ const A = {
     const p = Object.assign({}, params);
     const token = sessionStorage.getItem('adminToken');
     if (token) p.token = token;
-    const j = await CA.api(p, { method: 'GET' });
+    // Todas las llamadas GET del portal admin son LECTURAS: si Google tarda en
+    // arrancar el script (visto en dic-2026: 6 s a 2 min), se cancela a los 25 s
+    // y se reintenta hasta 2 veces, avisando al administrador.
+    let reintento = false;
+    const j = await CA.api(p, {
+      method: 'GET', timeoutMs: 25000, reintentos: 2,
+      onReintento: function (n, total) { reintento = true; A.showAlert('El servidor de Google está lento. Reintentando (' + n + ' de ' + total + ')…', 'info'); }
+    });
+    if (reintento) A.hideAlert();
     // AUD-T13: sesión expirada
     if (j && j.ok === false && String(j.error || '').indexOf('Sesión no válida') === 0) {
       A.logout();
