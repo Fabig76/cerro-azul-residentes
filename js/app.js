@@ -15,7 +15,12 @@ const APPS_SCRIPT_URL = window.CA_CONFIG.url;
 // Debe coincidir exactamente para que la UI muestre el botón "Cancelar" en las mismas
 // reservas que el backend aceptaría cancelar.
 const MUDANZAS_CANCELACION_HORAS_FRONTEND = 24;
-const MUDANZAS_ANTICIPACION_DIAS_FRONTEND = 2;
+const MUDANZAS_ANTICIPACION_DIAS_FRONTEND = 2;   // mudanzas completas
+const MUDANZAS_ANTICIPACION_DIAS_ELEMENTOS = 1;   // dic-2026: salida o ingreso de elementos
+// Igual que mudDiasAnticipacion_ del backend: tipo vacío → el más estricto.
+function mudDiasAnticipacion(tipo) {
+  return (tipo === 'SalidaElementos' || tipo === 'IngresoElementos') ? MUDANZAS_ANTICIPACION_DIAS_ELEMENTOS : MUDANZAS_ANTICIPACION_DIAS_FRONTEND;
+}
 
 // Constantes de UI
 const $  = (s, ctx = document) => ctx.querySelector(s);
@@ -957,6 +962,23 @@ const M = {
     $$('input[name="mudTipo"]').forEach(r => {
       r.addEventListener('change', () => {
         const tipo = this.getTipo();
+        // La anticipación depende del tipo: si cambia, se redibuja el calendario
+        // y se descarta un día que ya no es válido (p. ej. mañana para una mudanza).
+        if (mudDiasAnticipacion(tipo) !== this._diasAnt && $('#mudCalendario')) {
+          const habia = this.state.fecha;
+          this.renderCalendario();
+          if (habia) {
+            const btn = document.querySelector('#mudCalendario .mud-dia[data-fecha="' + habia + '"]');
+            if (!btn || btn.disabled) {
+              this.state.fecha = null; this.state.horaInicio = null; this.state.horaFin = null;
+              $('#mudSlots').innerHTML = '';
+              $('#btnMudReservar').disabled = true;
+            } else {
+              btn.classList.add('mud-dia-seleccionado');
+              this.selectFecha(habia);
+            }
+          }
+        }
         const msg = $('#mudTipoMensaje');
         if (tipo === 'Salida') {
           msg.className = 'alert alert-warn';
@@ -1063,9 +1085,11 @@ const M = {
   renderCalendario() {
     const cont = $('#mudCalendario');
     const hoy = new Date();
-    // Permitir agendar desde hoy+2 dias calendario
+    // Mudanza completa: desde hoy+2. Elementos: desde hoy+1 (dic-2026).
+    const dias = mudDiasAnticipacion(this.getTipo());
+    this._diasAnt = dias;
     const minFecha = new Date(hoy);
-    minFecha.setDate(minFecha.getDate() + 2);
+    minFecha.setDate(minFecha.getDate() + dias);
     minFecha.setHours(0, 0, 0, 0);
 
     // Mostrar mes actual + siguiente (2 meses)
@@ -1112,7 +1136,7 @@ const M = {
       const selClass = (this.state.fecha === fechaStr) ? ' mud-dia-seleccionado' : '';
       const disClass = deshabilitado ? ' mud-dia-deshabilitado' : '';
       const title = esDomingo ? 'Domingo: no hay servicio'
-                  : muyPronto ? 'Menos de 48h de anticipación'
+                  : muyPronto ? (this._diasAnt === 1 ? 'Se agenda desde el día siguiente' : 'Menos de 2 días de anticipación')
                   : 'Click para ver horarios';
       html += `<button type="button" class="mud-dia${disClass}${selClass}" data-fecha="${fechaStr}" title="${title}" ${deshabilitado?'disabled':''}>${d}</button>`;
     }
@@ -1155,7 +1179,8 @@ const M = {
         torre: this.state.torre,
         ascensor: 'A',
         desde: fecha,
-        hasta: fecha
+        hasta: fecha,
+        tipo: this.getTipo()
       }, { method: 'GET' });
 
       if (!data.ok) {
