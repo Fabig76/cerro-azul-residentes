@@ -61,7 +61,6 @@
   box-shadow: var(--sombra-1);
 }
 .vd-ayuda[hidden] { display: none; }
-.vd-ayuda-videos { margin-top: 12px; }
 .vd-ayuda a.btn { text-decoration: none; }
 .vd-ayuda p { flex: 1 1 260px; margin: 0; font-size: 15px; line-height: 1.45; color: var(--gris-med); }
 .vd-ayuda p strong { color: var(--gris-tx); }

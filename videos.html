@@ -6,6 +6,14 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#050B18">
 <title>Videos del portal · Cerro Azul</title>
+<script>
+  // Mismo tema (claro/oscuro) que el resto del portal: misma clave de localStorage.
+  (function () {
+    var tema = 'claro';
+    try { var g = localStorage.getItem('cerro-azul-tema'); if (g === 'oscuro' || g === 'claro') tema = g; else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) tema = 'oscuro'; } catch (e) {}
+    document.documentElement.setAttribute('data-tema', tema);
+  })();
+</script>
 <style>
 :root{
   --fondo:#050B18; --panel:#0C1730; --tx:#F3F6FC; --tx2:#A9B4CC; --linea:rgba(255,255,255,.1);
@@ -126,16 +134,49 @@ footer{padding:26px clamp(16px,4vw,48px) 40px;color:var(--tx2);font-size:.82rem;
 .cine-pie{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem;color:var(--tx2)}
 .cine-pie a{margin-left:auto;color:#fff}
 
+/* ---------- Tema claro ---------- */
+.cine{color:#F3F6FC;--tx2:#A9B4CC;--linea:rgba(255,255,255,.1)}
+.tema{flex:none;margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid var(--linea);background:rgba(255,255,255,.06);font-size:1.05rem;display:grid;place-items:center}
+.tema + .volver{margin-left:0}
+.tema .sol{display:none}
+:root[data-tema="claro"]{--fondo:#EEF3FB;--panel:#FFFFFF;--tx:#0F1B2D;--tx2:#55617A;--linea:rgba(15,27,45,.13)}
+:root[data-tema="claro"] .tema .sol{display:inline}
+:root[data-tema="claro"] .tema .luna{display:none}
+:root[data-tema="claro"] .cielo{background:
+  radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb,var(--c) 30%,transparent), transparent 60%),
+  radial-gradient(900px 500px at -10% 30%, color-mix(in srgb,var(--c2) 20%,transparent), transparent 60%),
+  linear-gradient(#F7FAFF,#E5ECF8)}
+:root[data-tema="claro"] .cielo::before{display:none}
+:root[data-tema="claro"] .barra{background:linear-gradient(rgba(247,250,255,.95),rgba(247,250,255,.6) 70%,transparent)}
+:root[data-tema="claro"] :is(.volver,.tema,.meta span,.btn-sig){background:rgba(255,255,255,.8)}
+:root[data-tema="claro"] :is(.volver,.tema,.btn-sig):hover{background:#fff}
+:root[data-tema="claro"] .marca b{color:#fff}
+:root[data-tema="claro"] .kicker{color:color-mix(in srgb,var(--c) 72%,#000)}
+:root[data-tema="claro"] .h-txt h1{text-shadow:none}
+:root[data-tema="claro"] .h-txt p{color:#3A4660}
+:root[data-tema="claro"] .btn-play{background:#0F1B2D;color:#fff}
+:root[data-tema="claro"] .btn-play:hover{background:#22314D}
+:root[data-tema="claro"] .heroe::after{display:none}
+:root[data-tema="claro"] .sombra{background:rgba(15,27,45,.3)}
+:root[data-tema="claro"] .tarjeta{box-shadow:0 6px 18px rgba(15,27,45,.09)}
+:root[data-tema="claro"] .tarjeta:hover,:root[data-tema="claro"] .tarjeta:focus-visible{box-shadow:0 16px 34px rgba(15,27,45,.22);border-color:rgba(15,27,45,.3)}
+:root[data-tema="claro"] .tarjeta.sel{border-color:var(--k);box-shadow:0 0 0 2px var(--k),0 14px 34px color-mix(in srgb,var(--k) 35%,transparent)}
+:root[data-tema="claro"] .dur,:root[data-tema="claro"] .ojo,:root[data-tema="claro"] .poster{color:#fff}
+
+:root[data-tema="claro"] .poster{background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--k) 70%,#fff),var(--k) 60%,color-mix(in srgb,var(--k) 70%,#000))}
+:root[data-tema="claro"] .poster::after{opacity:.35}
 @media (max-width:760px){
   .heroe{grid-template-columns:1fr;min-height:0;text-align:left;gap:6px}
   .escena{order:-1;min-height:210px;--s:112px}
   .btn{flex:1;justify-content:center;white-space:nowrap}
   .marca{font-size:.8rem;letter-spacing:.08em;gap:8px}
   .volver{font-size:.8rem;padding:7px 11px}
+  .tema{width:34px;height:34px}
   .barra{gap:8px}
   .marca span{display:none}
   .marca::after{content:"· VIDEOS";color:var(--tx2);font-weight:600;letter-spacing:.08em}
 }
+@media (max-width:430px){.marca::after{display:none}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}
   .cubo{transform:rotateX(-16deg) rotateY(-28deg)}
@@ -147,6 +188,7 @@ footer{padding:26px clamp(16px,4vw,48px) 40px;color:var(--tx2);font-size:.82rem;
 
 <header class="barra">
   <div class="marca"><b>▶</b>CERRO AZUL <span>· VIDEOS</span></div>
+  <button class="tema" id="btnTema" type="button" aria-label="Cambiar entre tema claro y oscuro"><span class="luna">🌙</span><span class="sol">☀️</span></button>
   <a class="volver" href="index.html">← Volver al portal</a>
 </header>
 
@@ -266,6 +308,10 @@ function cerrar() {
 }
 
 pintarFilas();
+$('btnTema').addEventListener('click', function () {
+  var h = document.documentElement, nuevo = h.getAttribute('data-tema') === 'oscuro' ? 'claro' : 'oscuro';
+  h.setAttribute('data-tema', nuevo); try { localStorage.setItem('cerro-azul-tema', nuevo); } catch (e) {}
+});
 var ini = parseInt(location.hash.slice(1), 10);
 seleccionar(ini >= 1 && ini <= LISTA.length ? ini - 1 : 0, true);
 $('btnPlay').addEventListener('click', reproducir);
