@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050B18">
+<title>Videos del portal · Cerro Azul</title>
+<style>
+:root{
+  --fondo:#050B18; --panel:#0C1730; --tx:#F3F6FC; --tx2:#A9B4CC; --linea:rgba(255,255,255,.1);
+  --azul:#2F8BFF; --c:#2F8BFF; --c2:#00C2B2;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--fondo);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit}
+
+/* ---------- Entorno ---------- */
+.cielo{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
+  radial-gradient(1200px 600px at 85% -10%, color-mix(in srgb,var(--c) 34%,transparent), transparent 60%),
+  radial-gradient(900px 500px at -10% 30%, color-mix(in srgb,var(--c2) 22%,transparent), transparent 60%),
+  linear-gradient(#050B18,#03060E);transition:background .8s}
+.cielo::before{content:"";position:absolute;inset:0;opacity:.5;background-image:
+  radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 72% 9%,#fff 50%,transparent 51%),
+  radial-gradient(1.4px 1.4px at 38% 42%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 91% 55%,#fff 50%,transparent 51%),
+  radial-gradient(1.2px 1.2px at 58% 77%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 22% 88%,#fff 50%,transparent 51%);
+  background-size:520px 520px;animation:deriva 90s linear infinite}
+@keyframes deriva{to{background-position:520px 260px}}
+
+/* ---------- Barra ---------- */
+.barra{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px clamp(16px,4vw,48px);
+  background:linear-gradient(rgba(5,11,24,.92),rgba(5,11,24,.55) 70%,transparent);backdrop-filter:blur(6px)}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:.95rem;white-space:nowrap}
+.marca b{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#2F8BFF,#00C2B2);font-size:1rem;letter-spacing:0;box-shadow:0 6px 18px rgba(47,139,255,.45)}
+.marca span{color:var(--tx2);font-weight:600;letter-spacing:.08em}
+.volver{margin-left:auto;text-decoration:none;font-size:.9rem;padding:8px 14px;border-radius:99px;border:1px solid var(--linea);background:rgba(255,255,255,.06);white-space:nowrap}
+.volver:hover{background:rgba(255,255,255,.14)}
+
+/* ---------- Destacado ---------- */
+.heroe{position:relative;display:grid;grid-template-columns:1.25fr .75fr;align-items:center;gap:24px;
+  padding:clamp(20px,5vw,56px) clamp(16px,4vw,48px) clamp(24px,4vw,44px);min-height:min(62vh,560px)}
+.heroe::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(transparent,var(--fondo) 95%);opacity:.55;pointer-events:none}
+.h-txt{position:relative;z-index:1;min-width:0}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.75rem;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:color-mix(in srgb,var(--c) 60%,#fff)}
+.kicker i{width:22px;height:3px;border-radius:3px;background:var(--c)}
+.h-txt h1{font-size:clamp(2rem,6.2vw,4.1rem);line-height:1.02;letter-spacing:-.025em;font-weight:900;margin:12px 0 14px;text-wrap:balance;text-shadow:0 8px 40px rgba(0,0,0,.5)}
+.h-txt p{color:#D5DCEC;font-size:clamp(1rem,1.5vw,1.15rem);max-width:56ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 22px;font-size:.82rem;font-weight:600}
+.meta span{padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.08);border:1px solid var(--linea)}
+.acciones{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:13px 24px;border-radius:12px;font-weight:800;font-size:1.02rem;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn-play{background:#fff;color:#07101F;box-shadow:0 10px 34px color-mix(in srgb,var(--c) 55%,transparent)}
+.btn-play:hover{background:#E4ECFA}
+.btn-sig{background:rgba(255,255,255,.12);border:1px solid var(--linea)}
+.btn-sig:hover{background:rgba(255,255,255,.2)}
+.anim{animation:entra .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(14px)}}
+
+/* ---------- Ícono 3D ---------- */
+.escena{position:relative;z-index:1;display:grid;place-items:center;perspective:900px;min-height:260px;--s:clamp(120px,17vw,190px)}
+.halo{position:absolute;width:calc(var(--s)*2.3);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 55%,transparent),transparent 62%);filter:blur(8px);animation:late 5s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.12);opacity:.75}}
+.anillo{position:absolute;width:calc(var(--s)*1.95);aspect-ratio:1;border-radius:50%;border:2px solid color-mix(in srgb,var(--c) 70%,#fff);opacity:.5;transform:rotateX(74deg);box-shadow:0 0 26px var(--c);animation:orbita 9s linear infinite}
+.anillo.b{width:calc(var(--s)*1.55);opacity:.3;animation-duration:6s;animation-direction:reverse;border-style:dashed}
+@keyframes orbita{to{transform:rotateX(74deg) rotateZ(360deg)}}
+.inclina{transform-style:preserve-3d;transition:transform .25s ease-out}
+.flota{transform-style:preserve-3d;animation:flota 5s ease-in-out infinite}
+@keyframes flota{50%{transform:translateY(-14px)}}
+.cubo{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:gira 16s linear infinite}
+@keyframes gira{from{transform:rotateX(-16deg) rotateY(0)}to{transform:rotateX(-16deg) rotateY(360deg)}}
+.cubo.pop{animation:gira 16s linear infinite,pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{scale:.4;opacity:0}}
+.cara{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--s)*.5);border-radius:18%;
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c) 85%,#fff),color-mix(in srgb,var(--c) 55%,#000) 60%,color-mix(in srgb,var(--c2) 60%,#000));
+  border:1.5px solid rgba(255,255,255,.4);box-shadow:inset 0 0 34px rgba(255,255,255,.22),inset 0 -22px 40px rgba(0,0,0,.3);backface-visibility:hidden}
+.cara span{filter:drop-shadow(0 8px 10px rgba(0,0,0,.4))}
+.cara:nth-child(1){transform:translateZ(calc(var(--s)/2))}
+.cara:nth-child(2){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+.cara:nth-child(3){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.cara:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.cara:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2));font-size:calc(var(--s)*.3)}
+.cara:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2));font-size:0}
+.sombra{position:absolute;bottom:6%;width:calc(var(--s)*1.2);height:22px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(12px);animation:late 5s ease-in-out infinite}
+
+/* ---------- Filas ---------- */
+main{padding-bottom:40px}
+.fila{margin-top:26px}
+.fila h2{font-size:1.15rem;font-weight:800;padding:0 clamp(16px,4vw,48px);display:flex;align-items:baseline;gap:10px}
+.fila h2 small{font-size:.8rem;color:var(--tx2);font-weight:600}
+.carril{display:flex;gap:14px;overflow-x:auto;padding:14px clamp(16px,4vw,48px) 20px;scroll-snap-type:x proximity;scroll-padding-inline:clamp(16px,4vw,48px);scrollbar-width:none}
+.carril::-webkit-scrollbar{display:none}
+.tarjeta{position:relative;flex:0 0 clamp(220px,62vw,300px);scroll-snap-align:start;text-align:left;border-radius:14px;overflow:hidden;background:var(--panel);
+  border:1px solid var(--linea);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
+.tarjeta:hover,.tarjeta:focus-visible{transform:translateY(-6px) scale(1.03);box-shadow:0 18px 40px rgba(0,0,0,.55);outline:0;border-color:rgba(255,255,255,.35)}
+.tarjeta.sel{border-color:var(--k);box-shadow:0 0 0 2px var(--k),0 16px 44px color-mix(in srgb,var(--k) 45%,transparent)}
+.poster{position:relative;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(circle at 30% 20%,color-mix(in srgb,var(--k) 90%,#fff),color-mix(in srgb,var(--k) 55%,#000) 55%,#07101F)}
+.poster em{font-style:normal;font-size:3.2rem;filter:drop-shadow(0 8px 12px rgba(0,0,0,.45))}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.poster img.ok{opacity:1}
+.poster::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(4,8,18,.85))}
+.dur{position:absolute;right:8px;bottom:8px;z-index:1;font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:6px;background:rgba(0,0,0,.7)}
+.ojo{position:absolute;left:8px;top:8px;z-index:1;font-size:.66rem;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:6px;background:var(--k);color:#fff;display:none}
+.tarjeta.sel .ojo{display:block}
+.play{position:absolute;z-index:1;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.92);color:#07101F;font-size:1.05rem;padding-left:3px;opacity:0;transform:scale(.7);transition:.2s}
+.tarjeta:hover .play,.tarjeta.sel .play{opacity:1;transform:none}
+.pie{padding:10px 12px 12px;display:flex;gap:10px;align-items:flex-start}
+.pie em{font-style:normal;font-size:1.3rem;line-height:1.2}
+.pie b{display:block;font-size:.95rem;line-height:1.25}
+.pie small{display:block;color:var(--tx2);font-size:.78rem;margin-top:3px}
+footer{padding:26px clamp(16px,4vw,48px) 40px;color:var(--tx2);font-size:.82rem;border-top:1px solid var(--linea);margin-top:20px}
+
+/* ---------- Reproductor ---------- */
+.cine{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:14px;background:rgba(2,4,10,.92);backdrop-filter:blur(10px)}
+.cine.abierto{display:grid;animation:entra .3s}
+.cine-caja{width:min(1080px,100%);max-height:100%;display:flex;flex-direction:column;gap:12px}
+.cine-top{display:flex;align-items:center;gap:12px}
+.cine-top b{font-size:1.05rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cerrar{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);font-size:1.3rem}
+.cerrar:hover{background:rgba(255,255,255,.28)}
+.marco{position:relative;aspect-ratio:16/9;max-height:76vh;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px var(--linea),0 30px 90px color-mix(in srgb,var(--c) 40%,transparent)}
+.marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.cine-pie{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:.85rem;color:var(--tx2)}
+.cine-pie a{margin-left:auto;color:#fff}
+
+@media (max-width:760px){
+  .heroe{grid-template-columns:1fr;min-height:0;text-align:left;gap:6px}
+  .escena{order:-1;min-height:210px;--s:112px}
+  .btn{flex:1;justify-content:center;white-space:nowrap}
+  .marca{font-size:.8rem;letter-spacing:.08em;gap:8px}
+  .volver{font-size:.8rem;padding:7px 11px}
+  .barra{gap:8px}
+  .marca span{display:none}
+  .marca::after{content:"· VIDEOS";color:var(--tx2);font-weight:600;letter-spacing:.08em}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}
+  .cubo{transform:rotateX(-16deg) rotateY(-28deg)}
+}
+</style>
+</head>
+<body>
+<div class="cielo" aria-hidden="true"></div>
+
+<header class="barra">
+  <div class="marca"><b>▶</b>CERRO AZUL <span>· VIDEOS</span></div>
+  <a class="volver" href="index.html">← Volver al portal</a>
+</header>
+
+<section class="heroe" aria-live="polite">
+  <div class="h-txt" id="hTxt">
+    <div class="kicker"><i></i><span id="hCat"></span></div>
+    <h1 id="hTit"></h1>
+    <p id="hDes"></p>
+    <div class="meta" id="hMeta"></div>
+    <div class="acciones">
+      <button class="btn btn-play" id="btnPlay">▶ Reproducir</button>
+      <button class="btn btn-sig" id="btnSig">Siguiente →</button>
+    </div>
+  </div>
+  <div class="escena" id="escena" aria-hidden="true">
+    <div class="halo"></div><div class="anillo"></div><div class="anillo b"></div><div class="sombra"></div>
+    <div class="inclina" id="inclina"><div class="flota"><div class="cubo" id="cubo">
+      <div class="cara"><span></span></div><div class="cara"><span></span></div><div class="cara"><span></span></div>
+      <div class="cara"><span></span></div><div class="cara"><span>▶</span></div><div class="cara"></div>
+    </div></div></div>
+  </div>
+</section>
+
+<main id="filas"></main>
+
+<footer>Conjunto Residencial Cerro Azul P.H. · Videos de ayuda del portal de residentes. Toque un video para ver de qué trata y luego «Reproducir».</footer>
+
+<div class="cine" id="cine" role="dialog" aria-modal="true" aria-labelledby="cineTit">
+  <div class="cine-caja">
+    <div class="cine-top"><b id="cineTit"></b><button class="cerrar" id="cineX" aria-label="Cerrar video">✕</button></div>
+    <div class="marco" id="marco"></div>
+    <div class="cine-pie"><span>Toque ▶ dentro del video para iniciar.</span><a id="cineDrive" target="_blank" rel="noopener">¿No carga? Abrir en Drive ↗</a></div>
+  </div>
+</div>
+
+<script>
+/* Catálogo: para agregar un video, copie una línea y cambie el id de Drive. */
+var FILAS = [
+  {t: 'Primeros pasos', s: 'Conozca el portal', v: [
+    {id: '1Y-EgeEnWTaP5DIkUxVyH3HuCvyGOq8Sx', e: '🏠', c: '#2F8BFF', c2: '#00C2B2', t: 'Registro inicial en el portal', d: 'Cómo entrar al portal principal y hacer por primera vez el registro de su apartamento.', p: 'Propietarios'},
+    {id: '1oxdpc9zooZSWiO4lADgcWYQCaZopjr7S', e: '👥', c: '#7C5CFF', c2: '#2F8BFF', t: 'Portal de propietarios y arrendatarios', d: 'Recorrido completo: qué hace el propietario, qué hace el arrendatario y cómo se conectan los dos.', m: '5:50', p: 'Todos'},
+    {id: '1lFoAE5iHBLaMqH-hijdKHjZ4OZjGh6GA', e: '🔑', c: '#00B894', c2: '#2F8BFF', t: 'Portal del arrendatario', d: 'Paso a paso para que el arrendatario complete sus datos sobre el registro que ya creó el propietario.', m: '5:11', p: 'Arrendatarios'},
+    {id: '1iPYgrdLHLYNuqDWnJ69xHDOfCG093lov', e: '🏢', c: '#F39200', c2: '#E84393', t: 'Encargados e inmobiliarias', d: 'Guía para quienes administran apartamentos a nombre del propietario.', m: '5:02', p: 'Inmobiliarias'},
+    {id: '1g1hPm6RknkKUdaqip_G1SngMixxJTXU4', e: '🔎', c: '#00A8E8', c2: '#7C5CFF', t: 'Recuperar el número de formulario', d: '¿Perdió su número de formulario? Así lo recupera para poder editar su registro.', m: '2:53', p: 'Propietarios'}
+  ]},
+  {t: 'Reservas y mudanzas', s: 'Agende sin filas', v: [
+    {id: '1EWaeWiXw55FtUZfXn2s7BjD84ZDtMhe5', e: '🎉', c: '#E84393', c2: '#F39200', t: 'Reservar el salón social', d: 'Cómo reservar el salón social por día completo: fecha, requisitos y confirmación.', m: '3:13', p: 'Residentes'},
+    {id: '1gMVhS2HXEN76zbnd3jexNqsvow2TH-TT', e: '🚚', c: '#F39200', c2: '#FF5E57', t: 'Agendar una mudanza', d: 'Cómo separar el ascensor y el horario para su mudanza completa, con 2 días de anticipación.', p: 'Residentes'},
+    {id: '1QTLW80h-tnoByRu9yHn78h3SljgHlxtZ', e: '📦', c: '#FF7A45', c2: '#F9CA24', t: 'Salida e ingreso de elementos', d: 'Para sacar o entrar muebles y electrodomésticos: se agenda desde el día siguiente.', m: '5:06', p: 'Residentes'}
+  ]},
+  {t: 'Cuentas e informes', s: 'Sus números, claros', v: [
+    {id: '1HWgRUjCJf_jgv5k9SAVrPZ1t_twqUlYb', e: '💳', c: '#00B894', c2: '#00A8E8', t: 'Estado de cuenta', d: 'Consulte cuánto debe, sus pagos y el detalle de su cuenta de administración.', m: '4:52', p: 'Propietarios'},
+    {id: '1KANiI3QGQ0Ad21LkYku8BGcMpJmawLmV', e: '📊', c: '#2F8BFF', c2: '#7C5CFF', t: 'Informes contables', d: 'Dónde encontrar y cómo leer los informes contables del conjunto.', m: '3:52', p: 'Propietarios'},
+    {id: '1rftAue-p8Sz_359vKk8TwDyhcJN_1E-F', e: '🛠️', c: '#00A8E8', c2: '#00B894', t: 'Control de mantenimientos', d: 'Vea qué mantenimientos se han hecho en el conjunto y cuáles vienen.', m: '5:50', p: 'Propietarios'}
+  ]},
+  {t: 'Convivencia y servicios', s: 'Un conjunto lleno de respeto', v: [
+    {id: '1UHdfqwmyIcK-2DVJzvclCiexW3Ebq32B', e: '⚖️', c: '#FF5E57', c2: '#F39200', t: 'Multas y sanciones', d: 'Cómo consultar comparendos y multas, cómo funciona el debido proceso y su paz y salvo.', m: '4:09', p: 'Todos'},
+    {id: '1qcnu7AZ4spJyOIyNn5R2_waieRG_SM0i', e: '📞', c: '#7C5CFF', c2: '#E84393', t: 'Citófono virtual', d: 'Cómo funciona el citófono del conjunto y cómo recibir las llamadas de portería.', m: '4:17', p: 'Residentes'}
+  ]}
+];
+
+var LISTA = [], actual = 0;
+var $ = function (i) { return document.getElementById(i); };
+function crear(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+
+function pintarFilas() {
+  var cont = $('filas');
+  FILAS.forEach(function (f) {
+    var sec = crear('section', 'fila'), h = crear('h2', '', f.t + ' ');
+    h.appendChild(crear('small', '', f.s)); sec.appendChild(h);
+    var carril = crear('div', 'carril');
+    f.v.forEach(function (v) {
+      v.cat = f.t; var i = LISTA.push(v) - 1;
+      var b = crear('button', 'tarjeta'); b.type = 'button'; b.style.setProperty('--k', v.c);
+      b.setAttribute('aria-label', v.t + (v.m ? ', ' + v.m + ' minutos' : ''));
+      var p = crear('div', 'poster'); p.appendChild(crear('em', '', v.e));
+      var img = new Image(); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
+      img.onerror = function () { img.remove(); }; img.onload = function () { img.classList.add('ok'); };
+      img.src = 'https://drive.google.com/thumbnail?id=' + v.id + '&sz=w480'; p.appendChild(img);
+      p.appendChild(crear('span', 'ojo', 'SELECCIONADO')); p.appendChild(crear('span', 'play', '▶'));
+      if (v.m) p.appendChild(crear('span', 'dur', v.m));
+      var pie = crear('div', 'pie'), tx = crear('div'); pie.appendChild(crear('em', '', v.e));
+      tx.appendChild(crear('b', '', v.t)); tx.appendChild(crear('small', '', 'Para: ' + v.p)); pie.appendChild(tx);
+      b.appendChild(p); b.appendChild(pie);
+      b.addEventListener('click', function () { if (actual === i && b.classList.contains('sel')) reproducir(); else seleccionar(i, true); });
+      v.nodo = b; carril.appendChild(b);
+    });
+    sec.appendChild(carril); cont.appendChild(sec);
+  });
+}
+
+function seleccionar(i, subir) {
+  actual = (i + LISTA.length) % LISTA.length; var v = LISTA[actual], raiz = document.documentElement.style;
+  raiz.setProperty('--c', v.c); raiz.setProperty('--c2', v.c2);
+  $('hCat').textContent = v.cat; $('hTit').textContent = v.t; $('hDes').textContent = v.d;
+  var meta = $('hMeta'); meta.textContent = '';
+  if (v.m) meta.appendChild(crear('span', '', '⏱ ' + v.m + ' min'));
+  meta.appendChild(crear('span', '', '👤 ' + v.p));
+  meta.appendChild(crear('span', '', '🎬 ' + (actual + 1) + ' de ' + LISTA.length));
+  document.querySelectorAll('#cubo .cara span').forEach(function (s, n) { if (n < 4) s.textContent = v.e; });
+  LISTA.forEach(function (x) { x.nodo.classList.toggle('sel', x === v); });
+  [$('hTxt'), $('cubo')].forEach(function (n, k) { var c = k ? 'pop' : 'anim'; n.classList.remove(c); void n.offsetWidth; n.classList.add(c); });
+  if (subir) window.scrollTo({top: 0, behavior: 'smooth'});
+  else v.nodo.scrollIntoView({block: 'nearest', inline: 'center', behavior: 'smooth'});
+  try { history.replaceState(null, '', '#' + (actual + 1)); } catch (e) {}
+}
+
+var ultimoFoco = null;
+function reproducir() {
+  var v = LISTA[actual], f = document.createElement('iframe');
+  f.src = 'https://drive.google.com/file/d/' + v.id + '/preview'; f.title = v.t;
+  f.allow = 'autoplay; fullscreen'; f.allowFullscreen = true;
+  $('marco').textContent = ''; $('marco').appendChild(f);
+  $('cineTit').textContent = v.e + ' ' + v.t; $('cineDrive').href = 'https://drive.google.com/file/d/' + v.id + '/view';
+  ultimoFoco = document.activeElement; $('cine').classList.add('abierto'); document.body.style.overflow = 'hidden'; $('cineX').focus();
+}
+function cerrar() {
+  $('cine').classList.remove('abierto'); $('marco').textContent = ''; document.body.style.overflow = '';
+  if (ultimoFoco) ultimoFoco.focus();
+}
+
+pintarFilas();
+var ini = parseInt(location.hash.slice(1), 10);
+seleccionar(ini >= 1 && ini <= LISTA.length ? ini - 1 : 0, true);
+$('btnPlay').addEventListener('click', reproducir);
+$('btnSig').addEventListener('click', function () { seleccionar(actual + 1, false); });
+$('cineX').addEventListener('click', cerrar);
+$('cine').addEventListener('click', function (e) { if (e.target === this) cerrar(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
+/* El ícono 3D se inclina hacia el puntero */
+$('escena').addEventListener('pointermove', function (e) {
+  var r = this.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  $('inclina').style.transform = 'rotateY(' + (x * 30) + 'deg) rotateX(' + (-y * 30) + 'deg)';
+});
+$('escena').addEventListener('pointerleave', function () { $('inclina').style.transform = ''; });
+</script>
+</body>
+</html>
