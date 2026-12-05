@@ -189,7 +189,7 @@ var FILAS = [
     {id: '1Y-EgeEnWTaP5DIkUxVyH3HuCvyGOq8Sx', e: '🏠', c: '#2F8BFF', c2: '#00C2B2', t: 'Registro inicial en el portal', d: 'Cómo entrar al portal principal y hacer por primera vez el registro de su apartamento.', p: 'Propietarios'},
     {id: '1oxdpc9zooZSWiO4lADgcWYQCaZopjr7S', e: '👥', c: '#7C5CFF', c2: '#2F8BFF', t: 'Portal de propietarios y arrendatarios', d: 'Recorrido completo: qué hace el propietario, qué hace el arrendatario y cómo se conectan los dos.', m: '5:50', p: 'Todos'},
     {id: '1lFoAE5iHBLaMqH-hijdKHjZ4OZjGh6GA', e: '🔑', c: '#00B894', c2: '#2F8BFF', t: 'Portal del arrendatario', d: 'Paso a paso para que el arrendatario complete sus datos sobre el registro que ya creó el propietario.', m: '5:11', p: 'Arrendatarios'},
-    {id: '1iPYgrdLHLYNuqDWnJ69xHDOfCG093lov', e: '🏢', c: '#F39200', c2: '#E84393', t: 'Encargados e inmobiliarias', d: 'Guía para quienes administran apartamentos a nombre del propietario.', m: '5:02', p: 'Inmobiliarias'},
+    {id: '1iPYgrdLHLYNuqDWnJ69xHDOfCG093lov', e: '🏢', c: '#F39200', c2: '#E84393', t: 'Registrar un encargado o inmobiliaria', d: 'Cómo el propietario registra en el portal al encargado o a la inmobiliaria que administra su apartamento.', m: '5:02', p: 'Propietarios'},
     {id: '1g1hPm6RknkKUdaqip_G1SngMixxJTXU4', e: '🔎', c: '#00A8E8', c2: '#7C5CFF', t: 'Recuperar el número de formulario', d: '¿Perdió su número de formulario? Así lo recupera para poder editar su registro.', m: '2:53', p: 'Propietarios'}
   ]},
   {t: 'Reservas y mudanzas', s: 'Agende sin filas', v: [
@@ -223,9 +223,6 @@ function pintarFilas() {
       var b = crear('button', 'tarjeta'); b.type = 'button'; b.style.setProperty('--k', v.c);
       b.setAttribute('aria-label', v.t + (v.m ? ', ' + v.m + ' minutos' : ''));
       var p = crear('div', 'poster'); p.appendChild(crear('em', '', v.e));
-      var img = new Image(); img.loading = 'lazy'; img.alt = ''; img.referrerPolicy = 'no-referrer';
-      img.onerror = function () { img.remove(); }; img.onload = function () { img.classList.add('ok'); };
-      img.src = 'https://drive.google.com/thumbnail?id=' + v.id + '&sz=w480'; p.appendChild(img);
       p.appendChild(crear('span', 'ojo', 'SELECCIONADO')); p.appendChild(crear('span', 'play', '▶'));
       if (v.m) p.appendChild(crear('span', 'dur', v.m));
       var pie = crear('div', 'pie'), tx = crear('div'); pie.appendChild(crear('em', '', v.e));
