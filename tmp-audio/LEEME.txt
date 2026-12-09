@@ -1,0 +1,1 @@
+Temporal: audio de narración, se borra al terminar.
